@@ -37,6 +37,17 @@ function render(){
     const c=colour('box')||[255,255,255],light=.299*c[0]+.587*c[1]+.114*c[2]>140;
     const ink=finish(b)!=='solid'||b.t>45||!light?'#fff':'#14121a';
     for(const n of ['sticker','wipe','marker','flash','plank','hyper'])rule(look(n)+'.w.w.now .l','color:'+ink+'!important;-webkit-text-fill-color:'+ink+'!important')}
+  /* other lines fade as a whole and their letters are solid, so see-through letters never stack on each other */
+  const n={p:45,u:75,...(store.get('fin_lines')||{})},V='html body:not(#_) .lv:not(.solo) .line',op=v=>'{opacity:'+v.toFixed(3)+'!important}';
+  out+='html body:not(#_) .lv .line{letter-spacing:0!important}\n'+V+'.past'+op(1-n.p/100);
+  [1,.85,.7,.55,.45].forEach((m,i)=>out+=V+'.on'+' ~ .line'.repeat(i+1)+op((1-n.u/100)*m));
+  out+=V+':not(.on) .l:not(.dark){color:rgb(var(--ink,255 255 255))!important;-webkit-text-fill-color:rgb(var(--ink,255 255 255))!important;text-shadow:none!important}';
+  const dim='color-mix(in srgb,rgb(var(--ink,255 255 255)) 40%,#2a2a2a)';
+  out+='html body:not(.liquid):not(#_) .lv:not(.solo) .line.on .w:not(.now) .l:not(.lit):not(.dark){color:'+dim+'!important;-webkit-text-fill-color:'+dim+'!important;text-shadow:none!important}';
+  /* the word being sung, in styles that colour it */
+  const cw=store.get('fin_word')||{};
+  if(cw.c||cw.t){const col='rgb('+(cw.c?cw.c.rgb.join(' '):'var(--mark,255 255 255)')+' / '+(1-(cw.t||0)/100).toFixed(2)+')';
+    rule('.lv .line .w.w.w.now .l','color:'+col+'!important;-webkit-text-fill-color:'+col+'!important;background:none!important')}
   if(out!==css.textContent)css.textContent=out}
 render();
 /* the colour circles and other windows save on their own, so look again regularly */
@@ -49,9 +60,10 @@ document.head.append(sheet);
 const box=document.createElement('div');box.id='fin';
 const seg=(id,list)=>'<div class="seg" id="'+id+'">'+list.map(([v,n])=>'<button data-v="'+v+'">'+n+'</button>').join('')+'</div>';
 const slider=(id,name,min,max)=>'<div class="row"><span>'+name+'</span><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="5"><output></output></div>';
-box.innerHTML='<div class="row"><span>Change</span>'+seg('finp',[['lyrics','Lyrics'],['box','Highlight'],['under','Underline']])+'</div>'+
+box.innerHTML='<div class="row"><span>Change</span>'+seg('finp',[['lyrics','Lyrics'],['box','Highlight'],['under','Underline'],['word','Word']])+'</div>'+
   '<div class="row"><span>Finish</span>'+seg('finf',[['glass','Glass'],['solid','Solid'],['liquid','Liquid']])+'</div>'+
-  slider('fink','Thickness',40,300)+slider('fint','Transparency',0,90)+slider('finy','Up / down',-30,30)+'<div class="row"><span></span><div class="seg"><button id="finr">Reset this one</button></div></div>';
+  slider('fink','Thickness',40,300)+slider('fint','Transparency',0,90)+slider('finy','Up / down',-30,30)+'<div class="row"><span></span><div class="seg"><button id="finr">Reset this one</button></div></div>'+
+  slider('finlp','Previous lines see-through',0,95)+slider('finlu','Upcoming lines see-through',0,95);
 const trio=document.getElementById('trio');if(trio)trio.after(box);else anchor.closest('.row').before(box);
 const q=s=>box.querySelector(s);let part='lyrics';
 /* lyric finish is the app's own setting, so press its buttons */
@@ -60,6 +72,9 @@ const pressLyric=f=>{const g=document.querySelector('.seg[data-key=lglass]');
   g.querySelector(f==='liquid'?'.liq':'[data-v='+(f==='glass')+']').click()};
 function show(){
   const o=get(part),f=part==='lyrics'?lyricFinish():finish(o),k=q('#fink'),t=q('#fint');
+  const word=part==='word';q('#finf').closest('.row').style.display=k.closest('.row').style.display=word?'none':'';
+  const n={p:45,u:75,...(store.get('fin_lines')||{})};
+  for(const [id,key] of [['#finlp','p'],['#finlu','u']]){q(id).value=n[key];q(id).nextElementSibling.textContent=n[key]+'%'}
   for(const b of q('#finp').children)b.classList.toggle('sel',b.dataset.v===part);
   for(const b of q('#finf').children)b.classList.toggle('sel',b.dataset.v===f);
   k.min=part==='lyrics'?100:40;k.value=o.k;t.value=o.t;
@@ -72,8 +87,25 @@ for(const b of q('#finf').children)b.onclick=()=>{if(part==='lyrics'){pressLyric
 q('#fink').oninput=e=>save({k:+e.target.value});
 q('#fint').oninput=e=>save({t:+e.target.value});
 q('#finy').oninput=e=>save({y:+e.target.value});
+for(const [id,key] of [['#finlp','p'],['#finlu','u']])q(id).oninput=e=>{store.set('fin_lines',{p:45,u:75,...(store.get('fin_lines')||{}),[key]:+e.target.value});render();show()};
 q('#finr').onclick=()=>save({...DEF});
 show();
+if(trio){
+  trio.style.flexWrap='wrap';
+  const one=document.createElement('div');one.className='one';
+  one.innerHTML='<span>Current word</span><div class="wh"><i></i></div><button>Default</button>';trio.append(one);
+  const wheel=one.querySelector('.wh'),dot=wheel.firstChild;
+  wheel.style.background='radial-gradient(closest-side,#fff,#fff0),conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)';
+  const toRgb=(h,s)=>[5,3,1].map(n=>{const k=(n+h/60)%6;return Math.round(255*(1-s*Math.max(0,Math.min(k,4-k,1))))});
+  const draw=()=>{const c=(store.get('fin_word')||{}).c;dot.hidden=!c;if(!c)return;const a=c.h*Math.PI/180;
+    dot.style.left=50+Math.sin(a)*c.s*44+'%';dot.style.top=50-Math.cos(a)*c.s*44+'%';dot.style.background='rgb('+c.rgb+')'};
+  const set=c=>{store.set('fin_word',{...(store.get('fin_word')||{}),c});render();draw()};
+  const pick=e=>{const r=wheel.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,
+    h=(Math.atan2(x,-y)*180/Math.PI+360)%360,s=Math.min(1,Math.hypot(x,y)/(r.width/2));set({h,s,rgb:toRgb(h,s)})};
+  wheel.onpointerdown=e=>{e.preventDefault();e.stopPropagation();wheel.setPointerCapture(e.pointerId);pick(e);wheel.onpointermove=pick};
+  wheel.onpointerup=wheel.onpointercancel=()=>wheel.onpointermove=null;
+  one.querySelector('button').onclick=()=>set(null);
+  draw()}
 }
 if(document.readyState==='complete')start();else addEventListener('load',start);
 })();
