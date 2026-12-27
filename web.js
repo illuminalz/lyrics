@@ -31,7 +31,7 @@ let quiet=+ls.get('quiet')||0,strikes=0;                                        
 async function api(path,method='GET'){
   if(Date.now()<quiet)return{ok:false,status:429,text:async()=>''};          // still told to wait: send nothing
   const t=await access();if(!t)return null;
-  const r=await real('https://api.spotify.com/v1/me/player'+path,{method,headers:{authorization:'Bearer '+t}});
+  const r=await real('https://api.spotify.com/v1/me/player'+path,{cache:'no-store',method,headers:{authorization:'Bearer '+t}});
   if(r.status===429){quiet=Date.now()+(+r.headers.get('retry-after')||Math.min(600,30*2**strikes++))*1000;ls.set('quiet',quiet)}else if(r.ok)strikes=0;
   if(r.status===401)ls.set('until',0);
   return r}
@@ -43,6 +43,7 @@ let why='';                                       // the reason no song is showi
 {const a=document.getElementById('artist'),plain='Play a song in the Spotify app';
  new MutationObserver(()=>{if(why&&a.textContent===plain)a.textContent=why}).observe(a,{childList:true})}
 let liked=null,likedId='';
+let want={};                                      // a shuffle or repeat tap Spotify may not report yet
 async function library(id,method='GET'){
   const t=await access();if(!t||Date.now()<quiet)return null;
   return real('https://api.spotify.com/v1/me/library'+(method==='GET'?'/contains':'')+'?uris='+encodeURIComponent('spotify:track:'+id),{method,headers:{authorization:'Bearer '+t}})}
@@ -58,7 +59,8 @@ async function ask(){
   const s=await r.json(),i=s.item;device=s.device||null;
   why='';
   if(!i||s.currently_playing_type!=='track'){why='Spotify is playing '+(s.currently_playing_type||'something else')+', not a song';now={found:false};return}
-  now={found:true,title:i.name,artist:i.artists.map(a=>a.name).join(', '),album:i.album.name,duration:i.duration_ms/1000,position:(s.progress_ms||0)/1000,playing:s.is_playing,repeat:s.repeat_state,shuffle:s.shuffle_state};
+  now={found:true,title:i.name,artist:i.artists.map(a=>a.name).join(', '),album:i.album.name,duration:i.duration_ms/1000,position:(s.progress_ms||0)/1000,playing:s.is_playing,repeat:s.repeat_state,shuffle:!!(s.shuffle_state||s.smart_shuffle)};
+  for(const k in want){if(Date.now()>want[k].until||now[k]===want[k].v)delete want[k];else now[k]=want[k].v}
   art=i.album.images[0]?.url||'';at=(sent+Date.now())/2;
   steady(i.id);now.id=i.id;if(i.id!==likedId)checkLiked(i.id).catch(()=>{})}
 /* Spotify's position is often a bit old, never much ahead. Keep the last few answers and go by
@@ -86,16 +88,18 @@ async function command(what,value){
     tell(r&&r.status===403?'Sign out and sign in again to use Liked Songs':'Could not reach Liked Songs');return false}
   if(what==='toggle')r=await api(s.playing?'/pause':'/play','PUT');
   else if(what==='next')r=await api('/next','POST');
-  else if(what==='prev')r=await api('/previous','POST');
+  else if(what==='prev'){                          // as Spotify does: restart first, then go back
+    if(s.position>3){what='seek';value=0}else{r=await api('/previous','POST');if(!r||!r.ok){what='seek';value=0}}
+    if(what==='seek')r=await api('/seek?position_ms=0','PUT')}
   else if(what==='seek')r=await api('/seek?position_ms='+Math.round(value*1000),'PUT');
   else if(what==='volume')r=await api('/volume?volume_percent='+Math.round(value*100),'PUT');
-  else if(what==='repeat')r=await api('/repeat?state='+(s.repeat==='track'?'off':'track'),'PUT');
+  else if(what==='repeat'){value={off:'context',context:'track',track:'off'}[s.repeat]||'context';r=await api('/repeat?state='+value,'PUT')}
   else if(what==='shuffle')r=await api('/shuffle?state='+!s.shuffle,'PUT');
   if(!r||!r.ok){if(r&&r.status===404)tell('Start a song in the Spotify app first');return false}
   recent=[];
   if(what==='toggle'){now={...s,playing:!s.playing};at=Date.now()}
-  if(what==='repeat'){now={...s,repeat:s.repeat==='track'?'off':'track'};at=Date.now()}
-  if(what==='shuffle'){now={...s,shuffle:!s.shuffle};at=Date.now()}
+  if(what==='repeat'){want.repeat={v:value,until:Date.now()+8000};now={...s,repeat:value};at=Date.now()}
+  if(what==='shuffle'){want.shuffle={v:!s.shuffle,until:Date.now()+8000};now={...s,shuffle:!s.shuffle};at=Date.now()}
   if(what==='seek'){now={...s,position:+value};at=Date.now()}
   asked=Date.now()-(what==='next'||what==='prev'?4000:2000);       // check again shortly
   return true}

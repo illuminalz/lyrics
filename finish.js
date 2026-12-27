@@ -10,7 +10,7 @@ const BOX=[['sticker',.05],['wipe',.05],['marker',.08],['flash',.06]].map(([n,i]
   .concat([['plank',0],['hyper',0]].map(([n,i])=>[look(n)+'.w.w.now::before',i]),[[ver('bubble')+'.w.w::before',.02]]);
 const CHALK=look('chalk')+'.w.w::before';
 const css=document.createElement('style');document.head.append(css);
-const DEF={f:'',k:100,t:0},get=p=>({...DEF,...(store.get('fin_'+p)||{})});
+const DEF={f:'',k:100,t:0,y:0},get=p=>({...DEF,...(store.get('fin_'+p)||{})});
 const rgb=o=>[5,3,1].map(n=>{const k=(n+o.h/60)%6;return Math.round(255*(1-o.s*Math.max(0,Math.min(k,4-k,1))))});
 const colour=p=>{const o=store.get('mk_'+p);return o&&o.own?rgb(o):null};
 const liquidOn=()=>store.get('liquid')===true;
@@ -27,6 +27,7 @@ function render(){
   if(l.k>0&&l.k!==100)rule('.lv .line .w .l','-webkit-text-stroke:'+((l.k-100)*.00025).toFixed(4)+'em currentColor!important');
   if(l.t>0)rule('.lv .line .w .l','opacity:'+(1-l.t/100)+'!important');
   if(touched(u))for(const [s,h] of UNDER)rule(s,'height:'+(h*u.k/100).toFixed(3)+'em!important;'+paint(u,'under',1));
+  if(u.y)for(const [s] of UNDER)rule(s,'translate:0 '+(u.y/100).toFixed(2)+'em!important');
   if(touched(b)){
     for(const n of ['plank','hyper']){rule(look(n)+'.w.w.now','background:none!important');
       rule(look(n)+'.w.w.now::before','content:"";position:absolute;inset:0;z-index:-1;border-radius:.2em;opacity:1')}
@@ -50,7 +51,7 @@ const seg=(id,list)=>'<div class="seg" id="'+id+'">'+list.map(([v,n])=>'<button 
 const slider=(id,name,min,max)=>'<div class="row"><span>'+name+'</span><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="5"><output></output></div>';
 box.innerHTML='<div class="row"><span>Change</span>'+seg('finp',[['lyrics','Lyrics'],['box','Highlight'],['under','Underline']])+'</div>'+
   '<div class="row"><span>Finish</span>'+seg('finf',[['glass','Glass'],['solid','Solid'],['liquid','Liquid']])+'</div>'+
-  slider('fink','Thickness',40,300)+slider('fint','Transparency',0,90)+'<div class="row"><span></span><div class="seg"><button id="finr">Reset this one</button></div></div>';
+  slider('fink','Thickness',40,300)+slider('fint','Transparency',0,90)+slider('finy','Up / down',-30,30)+'<div class="row"><span></span><div class="seg"><button id="finr">Reset this one</button></div></div>';
 const trio=document.getElementById('trio');if(trio)trio.after(box);else anchor.closest('.row').before(box);
 const q=s=>box.querySelector(s);let part='lyrics';
 /* lyric finish is the app's own setting, so press its buttons */
@@ -62,14 +63,45 @@ function show(){
   for(const b of q('#finp').children)b.classList.toggle('sel',b.dataset.v===part);
   for(const b of q('#finf').children)b.classList.toggle('sel',b.dataset.v===f);
   k.min=part==='lyrics'?100:40;k.value=o.k;t.value=o.t;
+  const y=q('#finy');y.step=2;y.closest('.row').style.display=part==='under'?'':'none';y.value=o.y;
+  y.nextElementSibling.textContent=o.y?Math.abs(o.y)+(o.y<0?' up':' down'):'0';
   k.nextElementSibling.textContent=o.k+'%';t.nextElementSibling.textContent=o.t+'%'}
 const save=v=>{store.set('fin_'+part,{...get(part),...v});render();show()};
 for(const b of q('#finp').children)b.onclick=()=>{part=b.dataset.v;show()};
 for(const b of q('#finf').children)b.onclick=()=>{if(part==='lyrics'){pressLyric(b.dataset.v);render();show()}else save({f:b.dataset.v})};
 q('#fink').oninput=e=>save({k:+e.target.value});
 q('#fint').oninput=e=>save({t:+e.target.value});
+q('#finy').oninput=e=>save({y:+e.target.value});
 q('#finr').onclick=()=>save({...DEF});
 show();
 }
 if(document.readyState==='complete')start();else addEventListener('load',start);
 })();
+
+/* up to five saved colours under each colour circle */
+(()=>{
+function start(){
+  const css=document.createElement('style');
+  css.textContent='#trio .sv{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-width:96px}#trio .sv button{width:24px;height:24px;padding:0;border-radius:50%;border:1px solid #fff8}';
+  document.head.append(css);
+  document.querySelectorAll('#trio .one').forEach(one=>{
+    const name=one.firstChild.textContent,wheel=one.querySelector('.wh'),dot=wheel.firstChild,key='sav_'+name;
+    const save=document.createElement('button'),row=document.createElement('div');save.textContent='Save';row.className='sv';one.append(save,row);
+    const use=c=>{const r=wheel.getBoundingClientRect(),cap=wheel.setPointerCapture;wheel.setPointerCapture=()=>{};
+      wheel.onpointerdown({preventDefault(){},stopPropagation(){},pointerId:1,clientX:r.left+r.width*(.5+(c.x-50)/88),clientY:r.top+r.height*(.5+(c.y-50)/88)});
+      wheel.onpointerup();wheel.setPointerCapture=cap};
+    const draw=()=>{row.textContent='';for(const c of store.get(key)||[]){const b=document.createElement('button');b.style.background=c.bg;b.onclick=()=>use(c);row.append(b)}};
+    save.onclick=()=>{if(dot.hidden)return;const c={x:parseFloat(dot.style.left),y:parseFloat(dot.style.top),bg:dot.style.backgroundColor};
+      store.set(key,[c,...(store.get(key)||[]).filter(o=>o.bg!==c.bg)].slice(0,5));draw()};
+    draw()})}
+const later=()=>setTimeout(start,300);
+if(document.readyState==='complete')later();else addEventListener('load',later);
+})();
+
+/* iPad and iPhone only */
+if(document.querySelector('script[src^="web.js"]')){
+  const css=document.createElement('style');
+  css.textContent='@media (orientation:landscape){body.pad.bigclock:not(.cover) #side>#bigclock{position:relative;top:1.6vh}}';
+  document.head.append(css);
+  $('rep').onclick=e=>{e.currentTarget.blur();command('repeat')};
+}
