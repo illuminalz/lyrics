@@ -1,0 +1,75 @@
+'use strict';
+/* Thickness, transparency and finish for lyrics, highlight and underline, each on its own */
+(()=>{
+function start(){
+const P='html body:not(#_) ',look=n=>'#lyrics.lv[data-look='+n+'] .line ',ver=n=>'#lyrics.lv[data-v='+n+'] .line ';
+const UNDER=[['pulse','.w.w::after',.14],['slash','.w.w::after',.18],['spring','.w.w::after',.14],['underline','.w.w::after',.11],['swipe','.w.w::after',.16],
+  ['twin','.w.w::after',.09],['twin','.w.w::before',.06],['thicken','.w.w::after',.09],['ledge','.w.w::after',.2],['clamp','.w.w::before',.11],['clamp','.w.w::after',.11],
+  ['rail','.w.w.now::after',.11],['hyper','.w.w.now::after',.11]].map(([n,s,h])=>[look(n)+s,h]).concat([[ver('pencil')+'.w.w::after',.09]]);
+const BOX=[['sticker',.05],['wipe',.05],['marker',.08],['flash',.06]].map(([n,i])=>[look(n)+'.w.w::before',i])
+  .concat([['plank',0],['hyper',0]].map(([n,i])=>[look(n)+'.w.w.now::before',i]),[[ver('bubble')+'.w.w::before',.02]]);
+const CHALK=look('chalk')+'.w.w::before';
+const css=document.createElement('style');document.head.append(css);
+const DEF={f:'',k:100,t:0},get=p=>({...DEF,...(store.get('fin_'+p)||{})});
+const rgb=o=>[5,3,1].map(n=>{const k=(n+o.h/60)%6;return Math.round(255*(1-o.s*Math.max(0,Math.min(k,4-k,1))))});
+const colour=p=>{const o=store.get('mk_'+p);return o&&o.own?rgb(o):null};
+const liquidOn=()=>store.get('liquid')===true;
+const finish=o=>o.f||(liquidOn()?'liquid':'solid');
+function paint(o,part,strength){
+  const own=colour(part),c=own?own.join(' '):'var(--mark,255 255 255)',a=1-o.t/100,v=n=>'rgb('+c+' / '+(a*n*strength).toFixed(3)+')',w=n=>'rgb(255 255 255 / '+(a*n).toFixed(3)+')',f=finish(o);
+  if(f==='glass')return'background:linear-gradient('+v(.46)+','+v(.3)+')!important;box-shadow:inset 0 1px 0 '+w(.35)+',inset 0 0 0 1px '+w(.16)+'!important';
+  if(f==='liquid')return'background:linear-gradient(170deg,'+v(.62)+','+v(.22)+' 55%,'+v(.5)+')!important;box-shadow:inset 0 1px 1px '+w(.6)+',inset 0 -1px 1px '+w(.35)+',0 .05em .18em rgb(0 0 0 / '+(.3*a).toFixed(2)+')!important';
+  return'background:'+v(1)+'!important;box-shadow:none!important'}
+const touched=o=>o.f||o.k!==100||o.t>0;
+function render(){
+  let out='';const rule=(s,body)=>out+=P+s+'{'+body+'}\n';
+  const l=get('lyrics'),u=get('under'),b=get('box');
+  if(l.k>0&&l.k!==100)rule('.lv .line .w .l','-webkit-text-stroke:'+((l.k-100)*.00025).toFixed(4)+'em currentColor!important');
+  if(l.t>0)rule('.lv .line .w .l','opacity:'+(1-l.t/100)+'!important');
+  if(touched(u))for(const [s,h] of UNDER)rule(s,'height:'+(h*u.k/100).toFixed(3)+'em!important;'+paint(u,'under',1));
+  if(touched(b)){
+    for(const n of ['plank','hyper']){rule(look(n)+'.w.w.now','background:none!important');
+      rule(look(n)+'.w.w.now::before','content:"";position:absolute;inset:0;z-index:-1;border-radius:.2em;opacity:1')}
+    const grow=(b.k-100)/100*.28;
+    for(const [s,i] of BOX)rule(s,'top:'+(i-grow).toFixed(3)+'em!important;bottom:'+(i-grow).toFixed(3)+'em!important;'+paint(b,'box',s.includes('bubble')?.45:1));
+    rule(CHALK,'height:'+(.45*b.k/100).toFixed(3)+'em!important;'+paint(b,'box',1));
+    const c=colour('box')||[255,255,255],light=.299*c[0]+.587*c[1]+.114*c[2]>140;
+    const ink=finish(b)!=='solid'||b.t>45||!light?'#fff':'#14121a';
+    for(const n of ['sticker','wipe','marker','flash','plank','hyper'])rule(look(n)+'.w.w.now .l','color:'+ink+'!important;-webkit-text-fill-color:'+ink+'!important')}
+  if(out!==css.textContent)css.textContent=out}
+render();
+/* the colour circles and other windows save on their own, so look again regularly */
+setInterval(render,400);
+
+const anchor=document.querySelector('[data-range=lsize]');if(!anchor)return;       // the notch has no menu
+const sheet=document.createElement('style');
+sheet.textContent='#fin{display:flex;flex-direction:column;gap:8px;margin:.8em 0}#fin input{flex:1;min-width:0;margin-left:12px;touch-action:pan-y}#fin output{width:3.6em;text-align:right;font-size:.8em}';
+document.head.append(sheet);
+const box=document.createElement('div');box.id='fin';
+const seg=(id,list)=>'<div class="seg" id="'+id+'">'+list.map(([v,n])=>'<button data-v="'+v+'">'+n+'</button>').join('')+'</div>';
+const slider=(id,name,min,max)=>'<div class="row"><span>'+name+'</span><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="5"><output></output></div>';
+box.innerHTML='<div class="row"><span>Change</span>'+seg('finp',[['lyrics','Lyrics'],['box','Highlight'],['under','Underline']])+'</div>'+
+  '<div class="row"><span>Finish</span>'+seg('finf',[['glass','Glass'],['solid','Solid'],['liquid','Liquid']])+'</div>'+
+  slider('fink','Thickness',40,300)+slider('fint','Transparency',0,90)+'<div class="row"><span></span><div class="seg"><button id="finr">Reset this one</button></div></div>';
+const trio=document.getElementById('trio');if(trio)trio.after(box);else anchor.closest('.row').before(box);
+const q=s=>box.querySelector(s);let part='lyrics';
+/* lyric finish is the app's own setting, so press its buttons */
+const lyricFinish=()=>liquidOn()?'liquid':store.get('lglass')!==false?'glass':'solid';
+const pressLyric=f=>{const g=document.querySelector('.seg[data-key=lglass]');
+  g.querySelector(f==='liquid'?'.liq':'[data-v='+(f==='glass')+']').click()};
+function show(){
+  const o=get(part),f=part==='lyrics'?lyricFinish():finish(o),k=q('#fink'),t=q('#fint');
+  for(const b of q('#finp').children)b.classList.toggle('sel',b.dataset.v===part);
+  for(const b of q('#finf').children)b.classList.toggle('sel',b.dataset.v===f);
+  k.min=part==='lyrics'?100:40;k.value=o.k;t.value=o.t;
+  k.nextElementSibling.textContent=o.k+'%';t.nextElementSibling.textContent=o.t+'%'}
+const save=v=>{store.set('fin_'+part,{...get(part),...v});render();show()};
+for(const b of q('#finp').children)b.onclick=()=>{part=b.dataset.v;show()};
+for(const b of q('#finf').children)b.onclick=()=>{if(part==='lyrics'){pressLyric(b.dataset.v);render();show()}else save({f:b.dataset.v})};
+q('#fink').oninput=e=>save({k:+e.target.value});
+q('#fint').oninput=e=>save({t:+e.target.value});
+q('#finr').onclick=()=>save({...DEF});
+show();
+}
+if(document.readyState==='complete')start();else addEventListener('load',start);
+})();
