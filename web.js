@@ -4,7 +4,7 @@
 (()=>{
 const real=window.fetch.bind(window);
 const HOME=location.origin+location.pathname.replace(/index\.html$/,'');
-const SCOPES='user-read-playback-state user-modify-playback-state user-read-currently-playing';
+const SCOPES='user-read-playback-state user-modify-playback-state user-read-currently-playing user-library-read user-library-modify';
 const ls={get:k=>{try{return localStorage.getItem('sp_'+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('sp_'+k,v)}catch(e){}},del:k=>{try{localStorage.removeItem('sp_'+k)}catch(e){}}};
 const tell=t=>{if(typeof note==='function')note(t)};
 
@@ -42,6 +42,11 @@ let now={found:false},at=0,asked=0,busy=null,art='',device=null;
 let why='';                                       // the reason no song is showing, put on screen
 {const a=document.getElementById('artist'),plain='Play a song in the Spotify app';
  new MutationObserver(()=>{if(why&&a.textContent===plain)a.textContent=why}).observe(a,{childList:true})}
+let liked=null,likedId='';
+async function library(id,method='GET'){
+  const t=await access();if(!t||Date.now()<quiet)return null;
+  return real('https://api.spotify.com/v1/me/library'+(method==='GET'?'/contains':'')+'?uris='+encodeURIComponent('spotify:track:'+id),{method,headers:{authorization:'Bearer '+t}})}
+async function checkLiked(id){likedId=id;liked=null;const r=await library(id);if(r&&r.ok)liked=(await r.json())[0];else if(r&&r.status===429)likedId=''}
 async function ask(){
   asked=Date.now();const sent=Date.now();
   const r=await api('');if(!r){why='Not signed in: tap \u22ef, Display, Sign out';return}
@@ -55,7 +60,7 @@ async function ask(){
   if(!i||s.currently_playing_type!=='track'){why='Spotify is playing '+(s.currently_playing_type||'something else')+', not a song';now={found:false};return}
   now={found:true,title:i.name,artist:i.artists.map(a=>a.name).join(', '),album:i.album.name,duration:i.duration_ms/1000,position:(s.progress_ms||0)/1000,playing:s.is_playing,repeat:s.repeat_state,shuffle:s.shuffle_state};
   art=i.album.images[0]?.url||'';at=(sent+Date.now())/2;
-  steady(i.id)}
+  steady(i.id);now.id=i.id;if(i.id!==likedId)checkLiked(i.id).catch(()=>{})}
 /* Spotify's position is often a bit old, never much ahead. Keep the last few answers and go by
    the second freshest, so one late or odd answer cannot drag the lyrics around. */
 let track='';
@@ -67,7 +72,7 @@ function steady(id){
   const sorted=recent.slice().sort((a,b)=>a-b);
   now.position=Math.min(now.duration,at/1000-sorted[Math.min(1,sorted.length-1)])}
 function current(){
-  const s={...now};if(s.found&&s.playing)s.position=Math.min(s.duration,s.position+(Date.now()-at)/1000);return s}
+  const s={...now,liked};if(s.found&&s.playing)s.position=Math.min(s.duration,s.position+(Date.now()-at)/1000);return s}
 async function playing(){
   const ending=now.found&&now.playing&&current().position>=now.duration-.3;
   if(!busy&&Date.now()>quiet&&Date.now()-asked>(ending?1500:now.found?(now.playing?5000:6000):8000))busy=ask().catch(e=>{why='Sign-in problem: '+e.message}).finally(()=>busy=null);
@@ -76,6 +81,9 @@ async function playing(){
 
 async function command(what,value){
   const s=current();let r;
+  if(what==='like'){if(!s.id)return false;const next=!liked;r=await library(s.id,next?'PUT':'DELETE');
+    if(r&&r.ok){liked=next;tell(next?'Added to Liked Songs':'Removed from Liked Songs');return true}
+    tell(r&&r.status===403?'Sign out and sign in again to use Liked Songs':'Could not reach Liked Songs');return false}
   if(what==='toggle')r=await api(s.playing?'/pause':'/play','PUT');
   else if(what==='next')r=await api('/next','POST');
   else if(what==='prev')r=await api('/previous','POST');

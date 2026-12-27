@@ -1,0 +1,20 @@
+#deck{position:relative}
+#like{position:absolute;right:0;top:0;width:34px;height:34px;padding:4px;z-index:2}
+#like[hidden]{display:none}
+#like svg{width:100%;height:100%;fill:none;stroke:#ffffffb0;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#like .yes{display:none}
+#like.on circle{fill:#1ed760;stroke:#1ed760}#like.on .add{display:none}#like.on .yes{display:block;stroke:#000;stroke-width:2.4}
+#deck #title,#deck #artist{padding-right:40px}
+@media(orientation:portrait){
+  body.tall #like{position:static;grid-area:1/3/3/4;align-self:center;justify-self:end}
+  body.tall.cover #like{grid-area:3/1/5/4;margin-right:10px;align-self:end}
+  body.tall #deck #title,body.tall #deck #artist{padding-right:0}
+  body.tall.cover #deck #title,body.tall.cover #deck #artist{padding-right:46px}
+}
+@media(orientation:landscape){
+  :is(body.phone,body.pad.cover) #deck>#like{position:static;grid-column:1;grid-row:1/3;justify-self:end;align-self:center}
+  :is(body.phone,body.pad.cover) #deck>:is(#title,#artist){padding:0 38px}
+}
+
+.lv:is([data-look=apple],[data-look=ripple]) .line{transition-duration:.8s!important;transition-timing-function:cubic-bezier(.25,.8,.2,1)!important}
+body.repeatall #ctl #rep{opacity:1!important}body.repeatall #ctl #rep svg{stroke:#1ed760!important}
