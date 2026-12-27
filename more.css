@@ -45,12 +45,12 @@
 .lv[data-look=thicken] .w.now::after{transform:scaleY(2.6)}
 
 /* boost, chalk, ledge and the calm ones */
-.lv:is([data-look=boost],[data-look=chalk],[data-look=ledge],[data-look=mist],[data-look=drift],[data-look=tide],[data-look=hush]) .l{--a:1!important}
-.lv:is([data-look=boost],[data-look=chalk],[data-look=ledge],[data-look=mist],[data-look=drift],[data-look=tide],[data-look=hush]) .w{position:relative;display:inline-block;opacity:0;transition:transform .7s cubic-bezier(.22,1,.36,1),opacity .6s}
-.lv.solo:is([data-look=boost],[data-look=chalk],[data-look=ledge],[data-look=mist],[data-look=drift],[data-look=tide],[data-look=hush]) .line .w.w:not(.peek){margin-inline:.22em}
-.lv.solo:is([data-look=boost],[data-look=chalk],[data-look=ledge],[data-look=mist],[data-look=drift],[data-look=tide],[data-look=hush]) .line .w.next{opacity:.25!important}
-.lv:is([data-look=boost],[data-look=chalk],[data-look=ledge],[data-look=mist],[data-look=drift],[data-look=tide],[data-look=hush]) .w.in{opacity:.7;transform:none}
-.lv:is([data-look=boost],[data-look=chalk],[data-look=ledge],[data-look=mist],[data-look=drift],[data-look=tide],[data-look=hush]) .w.now{opacity:1}
+.lv:is([data-look=boost],[data-look=chalk],[data-look=ledge],[data-look=veil],[data-look=lilt],[data-look=tide],[data-look=hush]) .l{--a:1!important}
+.lv:is([data-look=boost],[data-look=chalk],[data-look=ledge],[data-look=veil],[data-look=lilt],[data-look=tide],[data-look=hush]) .w{position:relative;display:inline-block;opacity:0;transition:transform .7s cubic-bezier(.22,1,.36,1),opacity .6s}
+.lv.solo:is([data-look=boost],[data-look=chalk],[data-look=ledge],[data-look=veil],[data-look=lilt],[data-look=tide],[data-look=hush]) .line .w.w:not(.peek){margin-inline:.22em}
+.lv.solo:is([data-look=boost],[data-look=chalk],[data-look=ledge],[data-look=veil],[data-look=lilt],[data-look=tide],[data-look=hush]) .line .w.next{opacity:.25!important}
+.lv:is([data-look=boost],[data-look=chalk],[data-look=ledge],[data-look=veil],[data-look=lilt],[data-look=tide],[data-look=hush]) .w.in{opacity:.7;transform:none}
+.lv:is([data-look=boost],[data-look=chalk],[data-look=ledge],[data-look=veil],[data-look=lilt],[data-look=tide],[data-look=hush]) .w.now{opacity:1}
 .lv[data-look=boost] .w{transform:translateY(1.4em) scale(.7);transition:transform .35s cubic-bezier(.2,2,.35,1),opacity .15s}
 .lv[data-look=boost] .w.now{transform:translateY(-.2em) scale(1.2)}
 .lv[data-look=chalk] .w{isolation:isolate}
@@ -59,8 +59,8 @@
 .lv[data-look=ledge] .w::after{bottom:-.14em;height:.2em;border-radius:0 0 .2em .2em}
 .lv[data-look=chalk] .w.now::before,.lv[data-look=ledge] .w.now::after{transform:none}
 .lv[data-look=ledge] .w.now{transform:translateY(-.12em)}
-.lv[data-look=mist] .w{transform:scale(.92)}
-.lv[data-look=drift] .w{transform:translateX(-.5em)}
+.lv[data-look=veil] .w{transform:scale(.92)}
+.lv[data-look=lilt] .w{transform:translateX(-.5em)}
 .lv[data-look=tide] .w{transform:translateY(.5em)}
 .lv[data-look=tide] .w.now{transform:translateY(-.08em)}
 .lv[data-look=hush] .w{transition-duration:1s}
@@ -69,7 +69,7 @@
 
 /* Liquid finish: clear lettering with a bright rim and a soft shadow under it */
 body.liquid #lyrics .line .w{filter:none!important}
-body.liquid #lyrics .line .l{color:transparent;-webkit-text-fill-color:transparent;background:linear-gradient(170deg,#fff 0%,#ffffffe0 40%,#ffffffb0 58%,#fff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:.012em #ffffffb3;text-shadow:none;filter:drop-shadow(0 .05em .08em #0006);opacity:var(--a,1)}
+body.liquid #lyrics .line .l{color:transparent;-webkit-text-fill-color:transparent;background:linear-gradient(170deg,#fff 0%,#ffffffe0 40%,#ffffffb0 58%,#fff 100%);-webkit-background-clip:text;background-clip:text;text-shadow:none;filter:drop-shadow(0 -.012em 0 #fff) drop-shadow(0 .06em .08em #0007);opacity:var(--a,1)}
 
 /* the clock: your height, width and font */
 body #bigclock{font-family:var(--clockfont,ui-rounded,-apple-system,Inter),sans-serif!important}
@@ -78,3 +78,4 @@ body.cornerclock #bctime{transform-origin:right center}
 .row select{background:#222;color:#fff;border:0;border-radius:12px;padding:.4em}
 body.liquid .seg[data-key=lglass] button.sel:not(.liq){background:none!important;color:inherit!important;box-shadow:none!important}
 body.liquid .seg[data-key=lglass] button.liq{background:#ffffffe8!important;color:#000!important;border-radius:40px}
+.lv[data-look=hush] .w.w.now{transition-duration:.25s}

@@ -1,7 +1,7 @@
 'use strict';
 /* Add-on styles. Apple-style ones reuse the Apple list and add one touch. */
 (()=>{
-const APPLE=['lift','bubble','pencil','swell','glint'],FLAT=['thump','dash','sticker','wipe','twin','thicken','boost','chalk','ledge','mist','drift','tide','hush'];
+const APPLE=['lift','bubble','pencil','swell','glint'],FLAT=['thump','dash','sticker','wipe','twin','thicken','boost','chalk','ledge','veil','lilt','tide','hush'];
 for(const n of [...APPLE,...FLAT])if(!BUILTIN.includes(n))BUILTIN.push(n);
 syncCustom();
 /* finer steps in the word fill, so it moves on every frame */

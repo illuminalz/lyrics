@@ -1,13 +1,6 @@
 /* underlines and highlights ease away: no bounce on the way out */
 .lv .w.w:not(.now)::before,.lv .w.w:not(.now)::after{transition-timing-function:cubic-bezier(.4,0,.2,1)!important;transition-duration:.18s!important;transition-delay:0s!important;animation:none!important}
 
-/* clock: Apple's system faces, in solid, glass or liquid */
-body #bigclock #bctime{font-weight:var(--clockwt,700)}
-body.clock-glass #bigclock{color:#ffffff73!important;text-shadow:0 1px 1px #ffffff40,0 4px 24px #0005!important}
-body.clock-glass #bctime{-webkit-text-stroke:1px #ffffff80}
-body.clock-liquid #bigclock{text-shadow:none!important;filter:drop-shadow(0 4px 12px #0007)}
-body.clock-liquid :is(#bctime,#bcdate){background:linear-gradient(168deg,#fff 0%,#ffffffc0 35%,#ffffff55 62%,#fffffff0 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px #ffffffb0}
-
 /* iPad on its side, with lyrics: bigger cover and player, same clock layout */
 @media(orientation:landscape) and (min-height:501px){
   body.pad:not(.cover) main{grid-template-columns:46% 54%}
@@ -18,25 +11,51 @@ body.clock-liquid :is(#bctime,#bcdate){background:linear-gradient(168deg,#fff 0%
   body.pad #deck #ctl svg{width:4.2vh;height:4.2vh;max-width:none}
   body.pad #deck #ctl :is(#prev,#next,#play) svg{width:5.2vh;height:5.2vh}
 
-  /* without lyrics: cover and player share one width */
-  body.pad.cover #side{display:flex;flex-direction:column;justify-content:center;align-items:center;--W:min(63vh,80vw)}
-  body.pad.cover #side>#artwrap,body.pad.cover #side>#deck{width:var(--W);height:auto;flex:none;align-self:center}
+  /* without lyrics: a slim clock line, a big cover, the player under it */
+  body.pad.cover #side{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.4vh;--W:min(65vh,84vw)}
+  body.pad.cover #side>#artwrap,body.pad.cover #side>#deck{width:var(--W);height:auto;flex:none;align-self:center;margin:0}
   body.pad.cover #side>#artwrap{aspect-ratio:1}
-  /* with the clock: clock on the left, music on the right, as Apple lays it out */
-  body.pad.bigclock.cover #side{display:grid;grid-template-columns:minmax(0,1fr) var(--W);grid-template-rows:auto auto;grid-template-areas:"clock art" "clock deck";align-content:center;justify-items:center;column-gap:4vw;padding:0 5vw;--W:min(62vh,42vw)}
-  body.pad.bigclock.cover #side>#bigclock{grid-area:clock;align-self:center;margin:0}
-  body.pad.bigclock.cover #side>#artwrap{grid-area:art}
-  body.pad.bigclock.cover #side>#deck{grid-area:deck;margin-top:2vh}
-  body.pad.bigclock.cover #bctime{font-size:min(24vh,15vw)}
+  body.pad.bigclock.cover #side>#bigclock{display:flex;flex-direction:row-reverse;align-items:baseline;gap:2.4vh;margin:0;flex:none}
+  body.pad.bigclock.cover #bcdate,body.pad.bigclock.cover #bctime{font-size:4.8vh;line-height:1.1;margin:0}
 }
-
 /* iPhone on its side: cover as wide as the player, with or without lyrics */
 @media(orientation:landscape) and (max-height:500px){
-  body.phone #side{--W:min(54vh,100%)}
-  body.phone.cover #side{--W:58vh}
+  body.phone #side{--W:min(68vh,100%)}
+  body.phone.cover #side{--W:68vh}
   body.phone #side>#artwrap,body.phone.cover #side>#artwrap{width:var(--W);height:auto;aspect-ratio:1}
   body.phone #side>#deck,body.phone.cover #side>#deck{width:var(--W)}
   body.phone #deck #ctl button,body.phone.cover #deck #ctl button{width:100%;min-width:0!important;padding:0}
   body.phone #deck #ctl #play{width:34px}
+  body.phone #side,body.phone.cover #side{padding-top:6px;padding-bottom:0}
+  body.phone #side>#deck,body.phone.cover #side>#deck{margin-top:5px}
+  body.phone #deck #ctl button,body.phone.cover #deck #ctl button{height:30px}
 }
 body.clock-liquid #bcdate{-webkit-text-stroke:0}
+
+/* short screens and the coverflow view: times sit beside the progress bar */
+@media(orientation:landscape){
+  :is(body.phone,body.pad.cover) #side>#deck{display:grid;grid-template-columns:minmax(0,1fr);row-gap:0}
+  :is(body.phone,body.pad.cover) #deck>*{grid-column:1;min-width:0}
+  :is(body.phone,body.pad.cover) #deck>#title{grid-row:1;text-align:center}
+  :is(body.phone,body.pad.cover) #deck>#artist{grid-row:2;text-align:center}
+  :is(body.phone,body.pad.cover) #deck>#bar{grid-row:3;margin:0 38px}
+  :is(body.phone,body.pad.cover) #deck>#times{grid-row:3;align-self:center;margin:0;pointer-events:none}
+  :is(body.phone,body.pad.cover) #deck>#ctl{grid-row:4}
+}
+
+/* underline retract direction, once a word has been sung */
+body.ret-left .lv[data-look=pulse] .w.w.in:not(.now)::after,body.ret-left .lv[data-look=slash] .w.w.in:not(.now)::after,body.ret-left .lv[data-look=spring] .w.w.in:not(.now)::after,body.ret-left .lv[data-look=swipe] .w.w.in:not(.now)::after,body.ret-left .lv[data-look=twin] .w.w.in:not(.now)::after,body.ret-left .lv[data-look=twin] .w.w.in:not(.now)::before,body.ret-left .lv[data-look=thicken] .w.w.in:not(.now)::after,body.ret-left .lv[data-look=ledge] .w.w.in:not(.now)::after,body.ret-left .lv[data-look=clamp] .w.w.in:not(.now)::after,body.ret-left .lv[data-look=clamp] .w.w.in:not(.now)::before,body.ret-left .lv[data-v=pencil] .w.w.in:not(.now)::after{transform-origin:left!important;transform:scaleX(0)!important}
+body.ret-right .lv[data-look=pulse] .w.w.in:not(.now)::after,body.ret-right .lv[data-look=slash] .w.w.in:not(.now)::after,body.ret-right .lv[data-look=spring] .w.w.in:not(.now)::after,body.ret-right .lv[data-look=swipe] .w.w.in:not(.now)::after,body.ret-right .lv[data-look=twin] .w.w.in:not(.now)::after,body.ret-right .lv[data-look=twin] .w.w.in:not(.now)::before,body.ret-right .lv[data-look=thicken] .w.w.in:not(.now)::after,body.ret-right .lv[data-look=ledge] .w.w.in:not(.now)::after,body.ret-right .lv[data-look=clamp] .w.w.in:not(.now)::after,body.ret-right .lv[data-look=clamp] .w.w.in:not(.now)::before,body.ret-right .lv[data-v=pencil] .w.w.in:not(.now)::after{transform-origin:right!important;transform:scaleX(0)!important}
+body.ret-in .lv[data-look=pulse] .w.w.in:not(.now)::after,body.ret-in .lv[data-look=slash] .w.w.in:not(.now)::after,body.ret-in .lv[data-look=spring] .w.w.in:not(.now)::after,body.ret-in .lv[data-look=swipe] .w.w.in:not(.now)::after,body.ret-in .lv[data-look=twin] .w.w.in:not(.now)::after,body.ret-in .lv[data-look=twin] .w.w.in:not(.now)::before,body.ret-in .lv[data-look=thicken] .w.w.in:not(.now)::after,body.ret-in .lv[data-look=ledge] .w.w.in:not(.now)::after,body.ret-in .lv[data-look=clamp] .w.w.in:not(.now)::after,body.ret-in .lv[data-look=clamp] .w.w.in:not(.now)::before,body.ret-in .lv[data-v=pencil] .w.w.in:not(.now)::after{transform-origin:center!important;transform:scaleX(0)!important}
+body.ret-out .lv[data-look=pulse] .w.w::after,body.ret-out .lv[data-look=slash] .w.w::after,body.ret-out .lv[data-look=spring] .w.w::after,body.ret-out .lv[data-look=swipe] .w.w::after,body.ret-out .lv[data-look=twin] .w.w::after,body.ret-out .lv[data-look=twin] .w.w::before,body.ret-out .lv[data-look=thicken] .w.w::after,body.ret-out .lv[data-look=ledge] .w.w::after,body.ret-out .lv[data-look=clamp] .w.w::after,body.ret-out .lv[data-look=clamp] .w.w::before,body.ret-out .lv[data-v=pencil] .w.w::after{clip-path:polygon(0 -50%,50% -50%,50% 150%,50% 150%,50% -50%,100% -50%,100% 150%,0 150%);transition-property:transform,opacity,clip-path!important}
+body.ret-out .lv[data-look=pulse] .w.w.in:not(.now)::after,body.ret-out .lv[data-look=slash] .w.w.in:not(.now)::after,body.ret-out .lv[data-look=spring] .w.w.in:not(.now)::after,body.ret-out .lv[data-look=swipe] .w.w.in:not(.now)::after,body.ret-out .lv[data-look=twin] .w.w.in:not(.now)::after,body.ret-out .lv[data-look=twin] .w.w.in:not(.now)::before,body.ret-out .lv[data-look=thicken] .w.w.in:not(.now)::after,body.ret-out .lv[data-look=ledge] .w.w.in:not(.now)::after,body.ret-out .lv[data-look=clamp] .w.w.in:not(.now)::after,body.ret-out .lv[data-look=clamp] .w.w.in:not(.now)::before,body.ret-out .lv[data-v=pencil] .w.w.in:not(.now)::after{transform:none!important;clip-path:polygon(0 -50%,0 -50%,0 150%,100% 150%,100% -50%,100% -50%,100% 150%,0 150%)}
+
+/* Liquid Glass clock: the backdrop shows, bent bright, inside the digits */
+body #bigclock #bctime{font-weight:var(--clockwt,700);position:relative}
+body.clock-glass #bigclock{color:#ffffff73!important;text-shadow:0 1px 1px #ffffff40,0 4px 24px #0005!important}
+body.clock-liquid #bigclock{text-shadow:none!important}
+body.clock-liquid #bcdate{color:#ffffffd9}
+body.clock-liquid #bctime{color:transparent}
+body.clock-liquid #bctime::before,body.clock-liquid #bctime::after{content:"";position:absolute;inset:0;pointer-events:none}
+body.clock-liquid #bctime::before{-webkit-backdrop-filter:blur(7px) saturate(1.8) brightness(1.7);backdrop-filter:blur(7px) saturate(1.8) brightness(1.7);-webkit-mask:var(--glyph) center/100% 100% no-repeat;mask:var(--glyph) center/100% 100% no-repeat}
+body.clock-liquid #bctime::after{background:var(--rim) center/100% 100% no-repeat}
