@@ -1,12 +1,13 @@
 'use strict';
 /* Apple clock faces and finishes; the clock and player glide when lyrics come and go */
 (()=>{
-const APPLE={'SF Rounded':['ui-rounded,-apple-system',700],'SF Pro':['-apple-system,system-ui',700],'SF Thin':['-apple-system,system-ui',200],'New York':['ui-serif,"New York",serif',600],'SF Mono':['ui-monospace,Menlo',600]};
+const APPLE={'Lock Screen':['-apple-system,BlinkMacSystemFont,system-ui',700],'SF Rounded':['ui-rounded,-apple-system',700],'SF Pro':['-apple-system,system-ui',700],'SF Thin':['-apple-system,system-ui',200],'New York':['ui-serif,"New York",serif',600],'SF Mono':['ui-monospace,Menlo',600]};
 const sel=document.querySelector('#sheet select');
 if(sel){
   sel.textContent='';for(const n in APPLE)sel.add(new Option(n,n));
+  if(store.get('lockfont')!==true){store.set('appleclock','Lock Screen');store.set('lockfont',true)}
   sel.value=APPLE[store.get('appleclock')]?store.get('appleclock'):'SF Rounded';
-  const use=()=>{const [f,w]=APPLE[sel.value];document.body.style.setProperty('--clockfont',f);document.body.style.setProperty('--clockwt',w)};
+  const use=()=>{const [f,w]=APPLE[sel.value];document.body.style.setProperty('--clockfont',f);document.body.style.setProperty('--clockwt',w);document.body.classList.toggle('clock-lock',sel.value==='Lock Screen')};
   sel.onchange=()=>{store.set('appleclock',sel.value);use()};use();
   const row=document.createElement('div');row.className='row';row.innerHTML='<span>Clock finish</span><div class="seg"></div>';
   const show=v=>{for(const k of ['glass','liquid'])document.body.classList.toggle('clock-'+k,v===k);for(const b of row.querySelectorAll('button'))b.classList.toggle('sel',b.textContent.toLowerCase()===v)};

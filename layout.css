@@ -72,3 +72,6 @@ body.clock-liquid #bigclock #bctime{background:none;color:#fff;-webkit-text-fill
 body.clock-liquid.pad.bigclock.cover #side #bctime{filter:url(#liqsmall)}
 body.liquid #lyrics .line .l{background:none;color:#fff;-webkit-text-fill-color:#fff;filter:none}
 body.liquid #lyrics .line.on .w.w{filter:url(#liqsmall)!important}
+
+/* Lock Screen face: the system font with its natural number widths */
+body.clock-lock #bigclock #bctime{font-variant-numeric:normal;letter-spacing:0}
