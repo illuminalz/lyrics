@@ -89,7 +89,7 @@ async function command(what,value){
   if(what==='toggle')r=await api(s.playing?'/pause':'/play','PUT');
   else if(what==='next')r=await api('/next','POST');
   else if(what==='prev'){                          // as Spotify does: restart first, then go back
-    if(s.position>3){what='seek';value=0}else{r=await api('/previous','POST');if(!r||!r.ok){what='seek';value=0}}
+    if(s.position>6){what='seek';value=0}else{r=await api('/previous','POST');if(!r||!r.ok){what='seek';value=0}}
     if(what==='seek')r=await api('/seek?position_ms=0','PUT')}
   else if(what==='seek')r=await api('/seek?position_ms='+Math.round(value*1000),'PUT');
   else if(what==='volume')r=await api('/volume?volume_percent='+Math.round(value*100),'PUT');

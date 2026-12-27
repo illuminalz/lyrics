@@ -55,7 +55,7 @@ setInterval(render,400);
 
 const anchor=document.querySelector('[data-range=lsize]');if(!anchor)return;       // the notch has no menu
 const sheet=document.createElement('style');
-sheet.textContent='#fin{display:flex;flex-direction:column;gap:8px;margin:.8em 0}#fin input{flex:1;min-width:0;margin-left:12px;touch-action:pan-y}#fin output{width:3.6em;text-align:right;font-size:.8em}';
+sheet.textContent='#fin{display:flex;flex-direction:column;gap:8px;margin:.8em 0}#fin input{flex:1;min-width:0;margin-left:12px;touch-action:pan-y}#finp{display:grid;grid-template-columns:1fr 1fr}#fin output{width:3.6em;text-align:right;font-size:.8em}';
 document.head.append(sheet);
 const box=document.createElement('div');box.id='fin';
 const seg=(id,list)=>'<div class="seg" id="'+id+'">'+list.map(([v,n])=>'<button data-v="'+v+'">'+n+'</button>').join('')+'</div>';
@@ -114,7 +114,7 @@ if(document.readyState==='complete')start();else addEventListener('load',start);
 (()=>{
 function start(){
   const css=document.createElement('style');
-  css.textContent='#trio .sv{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-width:96px}#trio .sv button{width:24px;height:24px;padding:0;border-radius:50%;border:1px solid #fff8}';
+  css.textContent='#trio .sv{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-width:96px}#trio .sv button{width:24px;height:24px;padding:0;border-radius:50%;border:1px solid #fff8;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#trio .sv button.txt{width:auto;border-radius:20px;padding:0 8px;font-size:.7em;background:#ffffff22}';
   document.head.append(css);
   document.querySelectorAll('#trio .one').forEach(one=>{
     const name=one.firstChild.textContent,wheel=one.querySelector('.wh'),dot=wheel.firstChild,key='sav_'+name;
@@ -122,7 +122,12 @@ function start(){
     const use=c=>{const r=wheel.getBoundingClientRect(),cap=wheel.setPointerCapture;wheel.setPointerCapture=()=>{};
       wheel.onpointerdown({preventDefault(){},stopPropagation(){},pointerId:1,clientX:r.left+r.width*(.5+(c.x-50)/88),clientY:r.top+r.height*(.5+(c.y-50)/88)});
       wheel.onpointerup();wheel.setPointerCapture=cap};
-    const draw=()=>{row.textContent='';for(const c of store.get(key)||[]){const b=document.createElement('button');b.style.background=c.bg;b.onclick=()=>use(c);row.append(b)}};
+    const draw=()=>{row.textContent='';for(const c of store.get(key)||[]){const b=document.createElement('button');b.style.background=c.bg;let t,held=false;const stop=()=>clearTimeout(t);
+      const ask=()=>{if(held)return;held=true;stop();row.querySelectorAll('.txt').forEach(x=>x.remove());
+        for(const [label,act] of [['Delete',()=>store.set(key,(store.get(key)||[]).filter(o=>o.bg!==c.bg))],['Cancel',()=>{}]]){
+          const x=document.createElement('button');x.className='txt';x.textContent=label;x.onclick=()=>{act();draw()};row.append(x)}};
+      b.onpointerdown=()=>{held=false;t=setTimeout(ask,500)};b.onpointerup=b.onpointerleave=b.onpointercancel=stop;
+      b.oncontextmenu=e=>{e.preventDefault();ask()};b.onclick=()=>{if(!held)use(c)};row.append(b)}};
     save.onclick=()=>{if(dot.hidden)return;const c={x:parseFloat(dot.style.left),y:parseFloat(dot.style.top),bg:dot.style.backgroundColor};
       store.set(key,[c,...(store.get(key)||[]).filter(o=>o.bg!==c.bg)].slice(0,5));draw()};
     draw()})}
@@ -140,12 +145,31 @@ if(document.querySelector('script[src^="web.js"]')){
 
 /* iPad and iPhone Liquid, matched to the PC. Safari blurs the PC's SVG filter, so the same lit glass is painted into the letters */
 if(document.querySelector('script[src^="web.js"]'))(()=>{
-  const glass=c=>'linear-gradient(180deg,rgb('+c+') 18%,rgb('+c+' / .66) 38%,rgb('+c+' / .56) 62%,rgb('+c+' / .92) 86%)';
+  const glass=c=>'linear-gradient(180deg,rgb('+c+' / .7) 20%,rgb('+c+' / .48) 45%,rgb('+c+' / .46) 65%,rgb('+c+' / .74) 88%)';
   const clip=c=>'background:'+glass(c)+'!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important';
   const L='html body.liquid:not(#_) #lyrics .line',C='html body.clock-liquid:not(#_) #side #bctime,html body.clock-liquid:not(#_) #bigclock #bctime';
   const css=document.createElement('style');
   css.textContent=
     L+' .l{background:none!important;color:rgb(var(--ink,255 255 255))!important;-webkit-text-fill-color:rgb(var(--ink,255 255 255))!important;text-shadow:none!important;filter:none!important}'+
-    L+'.on .w .l:not(.dark){'+clip('var(--ink,255 255 255)')+';padding:.14em .05em;margin:0 -.05em;filter:drop-shadow(0 .05em .07em rgb(0 0 0 / .4))!important}'+
-    C+'{'+clip('255 255 255')+';filter:drop-shadow(0 .03em .06em rgb(0 0 0 / .4))!important}';
+    L+'.on .w .l:not(.dark){'+clip('var(--ink,255 255 255)')+';padding:.14em .05em;margin:0 -.05em;filter:drop-shadow(-.012em -.018em 0 rgb(255 255 255 / .95)) drop-shadow(.01em .014em 0 rgb(255 255 255 / .6)) drop-shadow(0 .07em .09em rgb(0 0 0 / .4))!important}'+
+    C+'{'+clip('255 255 255')+';filter:drop-shadow(-.01em -.012em 0 rgb(255 255 255 / .95)) drop-shadow(.008em .01em 0 rgb(255 255 255 / .6)) drop-shadow(0 .05em .08em rgb(0 0 0 / .4))!important}';
   document.head.append(css)})();
+
+/* the cover and player keep their size even when the picture file is small */
+{const s=document.createElement('style');s.textContent='#side{grid-template-columns:minmax(0,1fr)!important}';document.head.append(s)}
+
+/* iPad and iPhone: smaller song name and artist, and the date and clock move up or down on their own */
+if(document.querySelector('script[src^="web.js"]'))(()=>{
+  const css=document.createElement('style'),base=document.createElement('style');
+  base.textContent='#deck #title{zoom:.82}#deck #artist{zoom:.9}';document.head.append(base,css);
+  const get=()=>({d:0,c:0,...(store.get('fin_clock')||{})});
+  const apply=()=>{const v=get();css.textContent='html body:not(#_) #bcdate{position:relative;top:'+v.d+'vh}html body:not(#_) #bctime{position:relative;top:'+v.c+'vh}'};
+  apply();
+  const add=()=>{const box=document.getElementById('fin');if(!box)return;
+    for(const [key,name] of [['d','Date up / down'],['c','Clock up / down']]){
+      const row=document.createElement('div');row.className='row';row.innerHTML='<span>'+name+'</span><input type="range" min="-6" max="6" step="0.25"><output></output>';box.append(row);
+      const i=row.querySelector('input'),o=row.querySelector('output');
+      const show=()=>{const n=get()[key];i.value=n;o.textContent=n?Math.abs(n)+(n<0?' up':' down'):'0'};
+      i.oninput=()=>{store.set('fin_clock',{...get(),[key]:+i.value});apply();show()};show()}};
+  const later=()=>setTimeout(add,300);if(document.readyState==='complete')later();else addEventListener('load',later);
+})();
