@@ -1,0 +1,592 @@
+.lv{text-rendering:geometricPrecision;position:relative;overflow:hidden;container-type:size;font-family:var(--font,Inter),"Segoe UI",sans-serif}
+.lv .list{position:absolute;left:0;right:0;top:0;padding:0 7% 0 2%}
+.lv .line{font-weight:800;letter-spacing:-.015em;font-size:calc(min(5.2cqw,6.4cqh) * var(--fs,1));line-height:1.22;margin-bottom:.75em;transform-origin:left center;transition:transform .8s cubic-bezier(.3,1.12,.35,1),opacity .45s}
+.lv.browse .line{transition:none}
+.lv .w{display:inline-block;white-space:pre;cursor:pointer;position:relative}
+.lv .l{display:inline-block;--a:.33;color:rgb(var(--ink,255 255 255) / var(--a))}
+.lv .l.dark{color:#141414}
+.lv .line.blur .l{color:transparent!important;text-shadow:0 0 var(--blur) rgb(var(--ink,255 255 255) / .75)}
+.lv .ring,.lv .under{display:none}
+
+.lv.solo .list{bottom:0;padding:0}
+.lv.solo .line{position:absolute;left:5%;right:5%;top:50%;margin:0;text-align:center;transform-origin:center;font-size:calc(min(7.2cqw,10cqh) * var(--fs,1));opacity:0;visibility:hidden;transform:translateY(-38%);transition:opacity .3s,transform .5s cubic-bezier(.3,1.2,.4,1),visibility .3s}
+.lv.solo .line.on{opacity:1;visibility:visible;transform:translateY(-50%)}
+
+.lv[data-look=cascade] .line{text-align:left;font-size:calc(min(8cqw,calc(74cqh / var(--n))) * var(--fs,1));line-height:1.08;text-transform:uppercase}
+.lv[data-look=cascade] .w{display:block;width:max-content;margin-left:calc(var(--step) * 1.3em + 4%);opacity:0;transform:translate3d(-.5em,.35em,0) rotate(-4deg);transition:opacity .25s,transform .45s cubic-bezier(.3,1.5,.4,1)}
+.lv[data-look=cascade] .w.in{opacity:.55;transform:scale(.92)}
+.lv[data-look=cascade] .w.now{opacity:1;transform:scale(1.08)}
+
+.lv[data-look=elastic] .w{opacity:0;transform:scale(.2);transition:opacity .15s,transform .6s cubic-bezier(.3,1.7,.4,1)}
+.lv[data-look=elastic] .w.in{opacity:1;transform:none}
+
+/* zoom: one word at a time rushes forward */
+.lv[data-look=zoom] .line,.lv[data-look=zoom] .line.on{top:0;bottom:0;transform:none}
+.lv[data-look=zoom] .w{position:absolute;left:0;right:0;top:50%;font-size:1.8em;opacity:0;transform:translateY(-50%) scale(.25);transition:opacity .2s,transform .4s cubic-bezier(.2,.9,.3,1.2)}
+.lv[data-look=zoom] .w.in{opacity:0;transform:translateY(-50%) scale(2.4)}
+.lv[data-look=zoom] .w.now{opacity:1;transform:translateY(-50%)}
+/* slide: words glide in from alternating sides */
+.lv[data-look=slide] .w{opacity:0;transform:translateX(-1.4em);transition:opacity .25s,transform .55s cubic-bezier(.2,1.1,.3,1)}
+.lv[data-look=slide] .w:nth-child(even){transform:translateX(1.4em)}
+.lv[data-look=slide] .w.in{opacity:1;transform:none}
+
+/* words that share one spot */
+/* float: sung words drift up and back, small, behind the current one */
+/* billboard: one huge word on a block of colour */
+.lv[data-look=billboard]{background:linear-gradient(150deg,rgb(var(--mark)),rgb(var(--mark)/.72));border-radius:24px;box-shadow:inset 0 2px 0 #fff8,inset 0 -18px 40px #0003}
+.lv[data-look=billboard] .l{color:rgb(20 12 24/var(--a))!important}
+/* beam: light pours down from the word */
+.lv[data-look=beam] .w.now .l{animation:beam .9s ease-out both}
+@keyframes beam{0%{text-shadow:0 .25em .04em rgb(var(--mark)/.8),0 .6em .12em rgb(var(--mark)/.55),0 1em .2em rgb(var(--mark)/.35),0 1.5em .3em rgb(var(--mark)/.2)}100%{text-shadow:0 .04em .25em rgb(var(--mark)/.6),0 .08em .4em rgb(var(--mark)/.4),0 .1em .5em transparent,0 .1em .6em transparent}}
+/* drop, swoop, unfold, stomp */
+.lv:is([data-look=drop],[data-look=swoop],[data-look=unfold],[data-look=stomp]) .w{opacity:0;transition:opacity .18s,transform .65s cubic-bezier(.3,1.6,.45,1),clip-path .55s ease}
+.lv:is([data-look=drop],[data-look=swoop],[data-look=unfold],[data-look=stomp]) .w.in{opacity:1;transform:none}
+.lv[data-look=drop] .w{transform:translateY(-1.6em) scale(.9,1.2)}
+.lv[data-look=swoop] .w{transform:translate(-1em,1.3em) rotate(-24deg) scale(.6)}
+.lv[data-look=unfold] .w{transform:scaleY(.05);clip-path:inset(0 100% 0 0)}
+.lv[data-look=unfold] .w.in{clip-path:inset(-30% -10%)}
+.lv[data-look=stomp] .w{transform:scale(2.6);transition:opacity .1s,transform .32s cubic-bezier(.5,0,.3,1.4)}
+/* stack: words pile up, the newest biggest */
+.lv[data-look=stack] .line{font-size:calc(min(8cqw,calc(68cqh / var(--n))) * var(--fs,1));line-height:1.15}
+.lv[data-look=stack] .w{display:block;width:max-content;margin:0 auto;opacity:0;transform:translateY(.8em) scale(.4);transition:opacity .2s,transform .45s cubic-bezier(.3,1.5,.4,1)}
+.lv[data-look=stack] .w.in{opacity:.4;transform:scale(.72)}
+.lv[data-look=stack] .w.now{opacity:1;transform:scale(1.25)}
+/* block: the whole line, with a marker that lands on the sung word */
+.lv[data-look=block] .w{padding:0 .1em;border-radius:.16em;transition:background .15s,transform .35s cubic-bezier(.3,1.8,.4,1)}
+.lv[data-look=block] .w.now{background:rgb(var(--mark));transform:rotate(-2deg) scale(1.1)}
+.lv[data-look=block] .w.now .l{color:#160f1c!important}
+
+
+/* more styles */
+.lv:is([data-look=mist],[data-look=rise],[data-look=pop],[data-look=spin],[data-look=flip]) .w{opacity:0;transition:opacity .3s,filter .4s,transform .5s cubic-bezier(.3,1.4,.45,1)}
+.lv:is([data-look=mist],[data-look=rise],[data-look=pop],[data-look=spin],[data-look=flip]) .w.in{opacity:1;filter:none;transform:none}
+.lv[data-look=mist] .w{filter:blur(.3em)}
+.lv[data-look=rise] .w{transform:translateY(.8em)}
+.lv[data-look=pop] .w{transform:scale(.6)}.lv[data-look=pop] .w.now{transform:scale(1.14)}
+.lv[data-look=spin] .w{transform:rotate(-90deg) scale(.3)}
+.lv[data-look=flip] .line{perspective:8em}.lv[data-look=flip] .w{transform:rotateX(-90deg)}
+.lv[data-look=ripple] .l{transition:transform .35s cubic-bezier(.3,2,.4,1)}
+.lv[data-look=ripple] .line.on .l.lit{transform:translateY(-.05em)!important}
+/* room for the next two lines */
+.lv.solo .list{bottom:28%}
+.lv.solo .under{display:block;position:absolute;left:6%;right:6%;bottom:3%;height:25%;overflow:hidden;text-align:center;font-weight:700;line-height:1.3;font-size:calc(min(3.6cqw,5.4cqh) * var(--fs,1));pointer-events:none}
+.lv .under div{opacity:.55;margin-bottom:.25em}.lv .under div+div{opacity:.3}
+/* lighter glass letters: only the Apple list uses the filter, so moving words are never cropped or flickering */
+/* tall styles stay clear of the upcoming lines */
+.lv[data-look=cascade] .line{font-size:calc(min(8cqw,calc(58cqh / var(--n))) * var(--fs,1))}
+.lv[data-look=stack] .line{font-size:calc(min(8cqw,calc(50cqh / var(--n))) * var(--fs,1))}
+
+/* what comes next wears the same style as what is being sung */
+.lv .under .uw,.lv .under .uw>span{display:inline-block}
+.lv[data-look=cascade] .under{text-align:left;text-transform:uppercase;left:9%}
+.lv[data-look=cascade] .under div+div{padding-left:1.6em}
+.lv[data-look=cascade] .under .uw{animation:u-cascade 0.55s cubic-bezier(.3,1.5,.45,1) calc(var(--j) * .05s) backwards;}
+@keyframes u-cascade{from{opacity:0;transform:translate(-.6em,.5em) rotate(-8deg)}}
+.lv[data-look=elastic] .under .uw{animation:u-elastic 0.8s cubic-bezier(.3,1.5,.45,1) calc(var(--j) * .05s) backwards;}
+@keyframes u-elastic{from{opacity:0;transform:scale(.1)}}
+.lv[data-look=zoom] .under div{animation:u-zoom 0.6s cubic-bezier(.3,1.5,.45,1) 0s backwards;}
+@keyframes u-zoom{from{opacity:0;transform:scale(.3)}}
+.lv[data-look=slide] .under div{animation:u-slide 0.6s cubic-bezier(.3,1.5,.45,1) 0s backwards;}
+@keyframes u-slide{from{opacity:0;transform:translateX(-3em)}}
+.lv[data-look=slide] .under div+div{animation-name:u-slide2}
+@keyframes u-slide2{from{opacity:0;transform:translateX(3em)}}
+.lv[data-look=drop] .under .uw{animation:u-drop 0.6s cubic-bezier(.3,1.5,.45,1) calc(var(--j) * .05s) backwards;}
+@keyframes u-drop{from{opacity:0;transform:translateY(-1.2em)}}
+.lv[data-look=swoop] .under .uw{animation:u-swoop 0.65s cubic-bezier(.3,1.5,.45,1) calc(var(--j) * .05s) backwards;}
+@keyframes u-swoop{from{opacity:0;transform:translate(-.8em,1em) rotate(-25deg)}}
+.lv[data-look=unfold] .under div{animation:u-unfold 0.7s cubic-bezier(.3,1.5,.45,1) 0s backwards;}
+@keyframes u-unfold{from{clip-path:inset(0 50% 0 50%);transform:scaleY(.1)}}
+.lv[data-look=stomp] .under{text-transform:uppercase}
+.lv[data-look=stomp] .under .uw{animation:u-stomp 0.35s cubic-bezier(.3,1.5,.45,1) calc(var(--j) * .05s) backwards;}
+@keyframes u-stomp{from{opacity:0;transform:scale(2)}}
+.lv[data-look=stack] .under{text-transform:uppercase}
+.lv[data-look=stack] .under div{font-size:1.1em}
+.lv[data-look=stack] .under div+div{font-size:.8em}
+.lv[data-look=stack] .under div{animation:u-stack 0.55s cubic-bezier(.3,1.5,.45,1) 0s backwards;}
+@keyframes u-stack{from{opacity:0;transform:translateY(1.2em) scale(.7)}}
+.lv[data-look=billboard] .under div{width:max-content;max-width:100%;margin:0 auto .3em;padding:0 .7em;border-radius:.3em;background:#140c18;color:rgb(var(--mark));opacity:.9;white-space:nowrap;overflow:hidden}
+.lv[data-look=billboard] .under div+div{opacity:.55}
+.lv[data-look=billboard] .under div{animation:u-billboard 0.55s cubic-bezier(.3,1.5,.45,1) 0s backwards;}
+@keyframes u-billboard{from{transform:translateY(120%);opacity:0}}
+.lv[data-look=beam] .under{text-shadow:0 .25em .25em rgb(var(--mark)/.7),0 .6em .5em rgb(var(--mark)/.35)}
+.lv[data-look=beam] .under div{animation:u-beam 0.7s cubic-bezier(.3,1.5,.45,1) 0s backwards;}
+@keyframes u-beam{from{opacity:0;transform:scaleY(2.4);filter:blur(.2em)}}
+.lv[data-look=block] .under .uw{background:rgb(var(--mark)/.22);border-radius:.2em;padding:0 .22em;margin-bottom:.1em}
+.lv[data-look=block] .under .uw{animation:u-block 0.4s cubic-bezier(.3,1.5,.45,1) calc(var(--j) * .05s) backwards;}
+@keyframes u-block{from{opacity:0;transform:rotate(-6deg) scale(.7)}}
+.lv[data-look=mist] .under .uw{animation:u-mist 0.9s cubic-bezier(.3,1.5,.45,1) calc(var(--j) * .05s) backwards;}
+@keyframes u-mist{from{opacity:0;filter:blur(.6em)}}
+.lv[data-look=rise] .under .uw>span{animation:u-rise 0.5s cubic-bezier(.3,1.5,.45,1) calc(var(--i) * .018s) backwards;}
+@keyframes u-rise{from{opacity:0;transform:translateY(.9em)}}
+.lv[data-look=pop] .under div{width:max-content;max-width:100%;margin-inline:auto;padding:0 .8em;border-radius:2em;background:#ffffff14;white-space:nowrap;overflow:hidden}
+.lv[data-look=pop] .under div{animation:u-pop 0.55s cubic-bezier(.3,1.5,.45,1) 0s backwards;}
+@keyframes u-pop{from{opacity:0;transform:scale(.4)}}
+.lv[data-look=spin] .under .uw{animation:u-spin 0.6s cubic-bezier(.3,1.5,.45,1) calc(var(--j) * .05s) backwards;}
+@keyframes u-spin{from{opacity:0;transform:rotate(-100deg) scale(.2)}}
+.lv[data-look=flip] .under .uw{animation:u-flip 0.6s cubic-bezier(.3,1.5,.45,1) calc(var(--j) * .05s) backwards;}
+@keyframes u-flip{from{opacity:0;transform:perspective(6em) rotateX(-95deg)}}
+.lv[data-look=ripple] .under .uw>span{animation:u-ripple 1.8s ease-in-out calc(var(--i) * .07s) infinite}
+@keyframes u-ripple{30%{transform:translateY(-.25em)}60%{transform:none}}
+
+/* float: a little zero-gravity scene. Sung words drift off into depth around the one being sung */
+@keyframes bob{from{translate:0 -.07em;rotate:-1.5deg}to{translate:0 .07em;rotate:1.5deg}}
+@keyframes u-float{from{transform:translateY(-.18em)}to{transform:translateY(.18em)}}
+
+/* no capitals forced anywhere */
+.lv .line,.lv .under{text-transform:none!important}
+.lv.noahead .list{bottom:0}.lv.noahead .under{display:none}
+/* float family: the sung word is big in the middle; the last six each rest in their own space, so none overlap. No glow */
+.lv:is([data-look=float],[data-look=drift],[data-look=scatter]) :is(.line,.line.on){top:0;bottom:0;transform:none}
+.lv:is([data-look=float],[data-look=drift],[data-look=scatter]) .w{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:min(calc(135cqw / var(--c)),26cqh);opacity:0;transform:translateY(-30%) scale(.7);transition:transform 1.1s cubic-bezier(.22,1,.3,1),opacity .6s}
+.lv:is([data-look=float],[data-look=drift],[data-look=scatter]) .w.now{opacity:1;transform:translateY(-50%);transition-duration:.55s,.25s}
+.lv:is([data-look=float],[data-look=drift],[data-look=scatter]) .w.in:not(.now){opacity:.5;transform:translate(var(--x),calc(-50% + var(--y))) rotate(var(--r,0deg)) scale(.27);animation:bob 4s ease-in-out calc(var(--slot) * -.7s) infinite alternate}
+.lv:is([data-look=float],[data-look=drift],[data-look=scatter]) .w.old:not(.now){opacity:0}
+.lv:is([data-look=float],[data-look=drift],[data-look=scatter]) .w.s0{--x:-31cqw;--y:-30cqh}
+.lv:is([data-look=float],[data-look=drift],[data-look=scatter]) .w.s1{--x:31cqw;--y:-30cqh}
+.lv:is([data-look=float],[data-look=drift],[data-look=scatter]) .w.s2{--x:0cqw;--y:22cqh}
+.lv:is([data-look=float],[data-look=drift],[data-look=scatter]) .w.s3{--x:0cqw;--y:-30cqh}
+.lv:is([data-look=float],[data-look=drift],[data-look=scatter]) .w.s4{--x:-31cqw;--y:22cqh}
+.lv:is([data-look=float],[data-look=drift],[data-look=scatter]) .w.s5{--x:31cqw;--y:22cqh}
+@keyframes bob{from{translate:0 -.05em}to{translate:0 .05em}}
+/* drift: everything sung rises into two quiet rows overhead */
+.lv[data-look=drift] .w.now{transform:translateY(-20%)}
+.lv[data-look=drift] .w.s2{--x:-31cqw;--y:-20cqh}
+.lv[data-look=drift] .w.s4{--x:0cqw;--y:-20cqh}
+.lv[data-look=drift] .w.s5{--x:31cqw;--y:-20cqh}
+/* scatter: words land at easy angles */
+.lv[data-look=scatter] .w:nth-child(odd){--r:-7deg}.lv[data-look=scatter] .w:nth-child(even){--r:7deg}
+.lv[data-look=scatter] .w:not(.in){transform:translateY(-50%) rotate(8deg) scale(1.25)}
+/* cascade family */
+.lv:is([data-look=waterfall],[data-look=zigzag],[data-look=ladder]) .line{font-size:calc(min(8cqw,calc(56cqh / var(--n))) * var(--fs,1));line-height:1.1}
+.lv:is([data-look=waterfall],[data-look=zigzag],[data-look=ladder]) .w{display:block;width:max-content;opacity:0;transition:opacity .25s,transform .55s cubic-bezier(.25,1.35,.4,1)}
+.lv:is([data-look=waterfall],[data-look=zigzag],[data-look=ladder]) .w.in{opacity:.5;transform:scale(.92)}.lv:is([data-look=waterfall],[data-look=zigzag],[data-look=ladder]) .w.now{opacity:1;transform:scale(1.08)}
+.lv[data-look=waterfall] .w{margin-left:calc(62% - var(--step) * 1.4em);transform:translateY(-1.3em)}
+.lv[data-look=zigzag] .w{margin-left:14%;transform:translateX(-1.2em)}
+.lv[data-look=zigzag] .w:nth-child(even){margin-left:auto;margin-right:14%;transform:translateX(1.2em)}
+.lv[data-look=ladder] .line.on{display:flex;flex-direction:column-reverse}
+.lv[data-look=ladder] .w{margin-left:calc(8% + var(--step) * 1.6em);transform:translateY(1.2em)}
+.lv:is([data-look=waterfall],[data-look=zigzag],[data-look=ladder]) .under .uw{animation:u-rise .5s ease calc(var(--j) * .05s) backwards}
+@keyframes u-rise{from{opacity:0;transform:translateY(.7em)}}
+/* ripple: Apple's scrolling list, with letters that lift in a soft wave */
+.lv[data-look=ripple] .line.on .l.lit{transform:translateY(-.05em)!important}
+.lv[data-look=ripple] .l{transition:transform .6s cubic-bezier(.3,1.7,.4,1)}
+
+/* light glass: a fine top highlight only, no live filters */
+.lv .l,.lv .w,.lv .line{filter:none!important}
+.lv.solo .list{bottom:0}.lv .under{display:none!important}
+/* slots for float: nothing shares a space, and the bottom middle is kept for the next word */
+.lv:is([data-look=float],[data-look=drift],[data-look=scatter]) .w.s2{--x:-31cqw;--y:23cqh}.lv:is([data-look=float],[data-look=drift],[data-look=scatter]) .w.s4{--x:31cqw;--y:23cqh}.lv:is([data-look=float],[data-look=drift],[data-look=scatter]) .w.s5{--x:0cqw;--y:-20cqh}
+.lv[data-look=drift] .w.s2{--y:-20cqh}.lv[data-look=drift] .w.s4{--x:0cqw;--y:-20cqh}.lv[data-look=drift] .w.s5{--x:31cqw;--y:-20cqh}
+/* cinema, smear, tilt: one big word */
+.lv:is([data-look=cinema],[data-look=smear],[data-look=tilt]) :is(.line,.line.on){top:0;bottom:0;transform:none}
+.lv:is([data-look=cinema],[data-look=smear],[data-look=tilt]) .w{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:min(calc(135cqw / var(--c)),26cqh);opacity:0;transform:translateY(-50%) scale(.7);transition:transform .45s cubic-bezier(.2,1,.3,1),opacity .25s}
+.lv:is([data-look=cinema],[data-look=smear],[data-look=tilt]) .w.now{opacity:1;transform:translateY(-50%)}
+/* cinema: from the video. Sung words recede up and away behind the current one */
+.lv[data-look=cinema] .w.now{transform:translateY(calc(-50% + 8cqh))}
+.lv[data-look=cinema] .w.a1{opacity:.8;transform:translate(-4cqw,calc(-50% - 13cqh)) scale(.42)}
+.lv[data-look=cinema] .w.a2{opacity:.55;transform:translate(5cqw,calc(-50% - 23cqh)) scale(.24)}
+.lv[data-look=cinema] .w.a3{opacity:.3;transform:translate(0,calc(-50% - 30cqh)) scale(.14)}
+.lv[data-look=smear] .w:not(.in){transform:translateY(-10%) scale(.8,2.6)}
+.lv[data-look=smear] .w.in:not(.now){transform:translateY(-110%) scale(.9,.2)}
+/* one word ahead, built into each style: it waits faintly where it is about to be */
+.lv.solo[data-look] .line .w.next{opacity:.8!important;transform:none!important;clip-path:none;animation:none}
+.lv.solo[data-look] .line .w.peek{cursor:default;color:rgb(var(--ink,255 255 255)/.3)}
+.lv.solo[data-look] .line .w.peek:not(.next){display:none}
+.lv.solo[data-look]:is([data-look=float],[data-look=drift],[data-look=scatter],[data-look=zoom]) .line .w.next{transform:translateY(calc(-50% + 24cqh)) scale(.27)!important}
+.lv.solo[data-look=cinema] .line .w.next{transform:translateY(calc(-50% + 29cqh)) scale(.22)!important}
+.lv.solo:is([data-look=smear],[data-look=tilt]) .line .w.next{transform:translateY(calc(-50% + 25cqh)) scale(.25)!important}
+
+/* cinema: words rise in from below, and the oldest leaves off the top */
+.lv[data-look=cinema] .w:not(.in){transform:translateY(calc(-50% + 40cqh)) scale(.22)}
+.lv[data-look=cinema] .w.gone:not(.now){opacity:0;transform:translateY(calc(-50% - 44cqh)) scale(.1)}
+/* continuous float, drift, scatter: when a space is needed, the oldest drifts outward and goes */
+.lv:is([data-look=float],[data-look=drift],[data-look=scatter]) .w:not(.in,.now,.next){visibility:hidden}
+.lv:is([data-look=float],[data-look=drift],[data-look=scatter]) .w{transition:transform 1.1s cubic-bezier(.22,1,.3,1),opacity .7s,visibility .7s}
+.lv:is([data-look=float],[data-look=drift],[data-look=scatter]) .w.old:not(.now){visibility:hidden;opacity:0;animation:none;transform:translate(calc(var(--x) * 1.8),calc(-50% + var(--y) * 1.7)) scale(.36)}
+/* tilt: a leaning headline that swings up into place; the last word leans the other way above it */
+/* smear: the word streaks in sideways with two after-images catching up */
+.lv[data-look=smear] .w:not(.in){transform:translate(-22cqw,-50%) skewX(32deg) scale(1.5,.85)}
+.lv[data-look=smear] .w.in:not(.now){transform:translate(22cqw,-50%) skewX(-32deg) scale(1.5,.85)}
+.lv[data-look=smear] .w.now::before,.lv[data-look=smear] .w.now::after{content:attr(data-t);position:absolute;left:0;right:0;top:0;color:rgb(var(--ink,255 255 255)/.45);pointer-events:none;animation:smear .5s cubic-bezier(.15,.8,.3,1) forwards}
+.lv[data-look=smear] .w.now::after{animation-duration:.75s;color:rgb(var(--ink,255 255 255)/.22)}
+@keyframes smear{from{transform:translateX(-.9em) scaleX(1.3)}to{transform:none;opacity:0}}
+/* glide, swing, bloom, stretch */
+.lv:is([data-look=glide],[data-look=swing],[data-look=bloom],[data-look=stretch]) .w{opacity:0;transition:opacity .25s,transform .6s cubic-bezier(.25,1.3,.4,1)}
+.lv:is([data-look=glide],[data-look=swing],[data-look=bloom],[data-look=stretch]) .w.in{opacity:1;transform:none}
+.lv[data-look=glide] .w{transform:translateX(1.6em) skewX(-12deg)}
+.lv[data-look=swing] .w{transform-origin:50% -.5em;transform:rotate(28deg)}
+.lv[data-look=bloom] .w{transform:scale(1.7)}
+.lv[data-look=stretch] .w{transform:scale(1.9,.3)}
+
+/* tilt: the same slide, standing upright */
+.lv[data-look=tilt] .w{transition:transform .6s cubic-bezier(.2,1.2,.3,1),opacity .3s,visibility .6s}
+.lv[data-look=tilt] .w:not(.in){transform:translateY(calc(-50% + 28cqh)) scale(.6)}
+.lv[data-look=tilt] .w.now{transform:translateY(-50%)}
+.lv[data-look=tilt] .w.a1{opacity:.45;transform:translate(-14cqw,calc(-50% - 26cqh)) scale(.36)}
+.lv[data-look=tilt] .w.in:not(.now,.a1){opacity:0;transform:translate(-30cqw,calc(-50% - 38cqh)) scale(.2)}
+/* one-word styles carry straight on into the next line */
+.lv:is([data-look=zoom],[data-look=cinema],[data-look=smear],[data-look=tilt]) .w:not(.now,.next,.in){visibility:hidden}
+.lv:is([data-look=zoom],[data-look=cinema],[data-look=smear],[data-look=tilt]) .w.in:not(.now,.a1,.a2,.a3,.a4){visibility:hidden}
+.lv:is([data-look=cinema],[data-look=smear]) .w{transition:transform .45s cubic-bezier(.2,1,.3,1),opacity .25s,visibility .5s}
+/* words always arrive from underneath */
+.lv:is([data-look=drift],[data-look=scatter]) .w:not(.in){transform:translateY(calc(-50% + 40cqh)) scale(.27)}
+.lv[data-look=zoom] .w{font-size:min(calc(135cqw / var(--c)),26cqh)}
+.lv[data-look=zoom] .w:not(.in){transform:translateY(calc(-50% + 36cqh)) scale(.4)}
+.lv[data-look=zoom] .w.now{transform:translateY(-50%);transition:transform .32s cubic-bezier(.2,1.15,.35,1),opacity .15s}
+.lv[data-look=zoom] .w.in:not(.now){opacity:0;transform:translateY(-50%) scale(2.2);transition:opacity .09s linear,transform .18s ease-in,visibility .2s}
+.lv[data-look=elastic] .w:not(.in){transform:translateY(1em) scale(.6)}
+.lv.solo[data-look=elastic] .line .w.next{transform:translateY(.45em) scale(.9)!important}
+/* a new line rises into place while the finished one leaves upward */
+.lv.solo .line{transform:translateY(-15%)}
+.lv.solo .line.on{transform:translateY(-50%)}
+.lv.solo .line.past{transform:translateY(-95%)}
+.lv.solo:is([data-look=zoom],[data-look=float],[data-look=drift],[data-look=scatter],[data-look=cinema],[data-look=smear],[data-look=tilt]) .line{transform:none}
+
+/* words outside the window around the sung one cost nothing */
+.lv .w.far{display:none!important}
+
+/* float: a word that has not been sung yet is always below, so it only ever travels upward */
+.lv:is([data-look=float],[data-look=drift],[data-look=scatter]) .w:not(.in){transform:translateY(calc(-50% + 42cqh)) scale(.27)}
+
+/* the sung word swells a little toward you */
+@keyframes grow{from{scale:1}to{scale:1.08}}
+.lv:not([data-look=apple],[data-look=ripple],[data-look=depth]) .w.now{animation:grow .4s cubic-bezier(.2,.9,.3,1) both}
+.lv:is([data-look=apple],[data-look=ripple]) .w{transition:scale .35s cubic-bezier(.2,1.2,.4,1)}
+.lv:is([data-look=apple],[data-look=ripple]) .line.on .w.now{scale:1.09;z-index:1}
+
+/* depth: one plane going into the distance. Words wait small and far, come toward you,
+   then rush past the bottom of the screen leaving a streak */
+.lv[data-look=depth] :is(.line,.line.on){top:0;bottom:0;transform:none}
+.lv[data-look=depth] .l{--a:1!important}
+.lv[data-look=depth] .w{position:absolute;left:0;right:0;top:50%;text-align:center;letter-spacing:-.025em;font-size:min(calc(150cqw / var(--c)),24cqh);
+  --x:-4cqw;opacity:0;visibility:hidden;transform:translate(0,calc(-50% - 36cqh)) scale(.07);
+  transition:transform .5s cubic-bezier(.22,1,.36,1) .04s,opacity .35s,visibility .55s}
+.lv[data-look=depth] .w:nth-child(even){--x:4cqw}
+.lv[data-look=depth] .w.n3{visibility:visible;opacity:.3;transform:translate(calc(var(--x) * .5),calc(-50% - 29cqh)) scale(.12)}
+.lv[data-look=depth] .w.n2{visibility:visible;opacity:.55;transform:translate(var(--x),calc(-50% - 21cqh)) scale(.21)}
+.lv.solo[data-look=depth] .line .w.next{visibility:visible;opacity:.85!important;transform:translate(calc(var(--x) * 1.2),calc(-50% - 11cqh)) scale(.36)!important}
+.lv[data-look=depth] .w.now{visibility:visible;opacity:1;transform:translate(0,calc(-50% + 9cqh));animation:push 1.6s cubic-bezier(.2,.7,.3,1) both}
+@keyframes push{from{scale:1}to{scale:1.1}}
+.lv[data-look=depth] .w.in:not(.now){opacity:0;transform:translate(0,calc(-50% + 62cqh)) scale(1.9);
+  transition:transform .26s cubic-bezier(.45,0,.8,.55),opacity .24s cubic-bezier(.1,.5,.4,1),visibility .26s}
+.lv[data-look=depth] .w.a1::before,.lv[data-look=depth] .w.a1::after{content:attr(data-t);position:absolute;left:0;right:0;top:0;pointer-events:none;
+  color:rgb(var(--ink,255 255 255)/.7);transform-origin:50% 0;animation:streak .26s ease-in both}
+.lv[data-look=depth] .w.a1::after{color:rgb(var(--ink,255 255 255)/.4);animation-name:streak2}
+@keyframes streak{from{transform:none}to{transform:translateY(.15em) scale(1.08,2.6)}}
+@keyframes streak2{from{transform:none}to{transform:translateY(.3em) scale(1.18,4.2)}}
+
+/* ---- words that stay on their line ---- */
+.lv:is([data-look=tumble],[data-look=door],[data-look=sway],[data-look=neon],[data-look=underline],[data-look=heartbeat],[data-look=snap],[data-look=bubble]) .w{opacity:0;transition:opacity .2s,transform .55s cubic-bezier(.25,1.35,.4,1)}
+.lv:is([data-look=tumble],[data-look=door],[data-look=sway],[data-look=neon],[data-look=underline],[data-look=heartbeat],[data-look=snap],[data-look=bubble]) .w.in{opacity:1;transform:none}
+.lv[data-look=tumble] .w{transform:translate(-.6em,-1.3em) rotate(-110deg)}
+.lv[data-look=door] .w{transform-origin:left center;transform:perspective(6em) rotateY(-100deg)}
+.lv[data-look=sway] .w{transform:translateY(.9em) rotate(9deg)}
+.lv[data-look=sway] .w.now{animation:sway 1.1s ease-in-out infinite alternate}
+@keyframes sway{from{rotate:-4deg;translate:0 -.04em}to{rotate:4deg;translate:0 .04em}}
+.lv[data-look=neon] .w:not(.now).in{opacity:.6}
+.lv[data-look=neon] .w.now .l{animation:neon .5s ease-out both}
+@keyframes neon{to{text-shadow:0 0 .08em #fff,0 0 .25em rgb(var(--mark)),0 0 .6em rgb(var(--mark)/.8)}}
+.lv[data-look=underline] .w::after{content:"";position:absolute;left:0;right:.25em;bottom:-.02em;height:.11em;border-radius:1em;background:rgb(var(--mark));transform:scaleX(0);transform-origin:left;transition:transform .3s cubic-bezier(.2,1,.3,1)}
+.lv[data-look=underline] .w.now::after{transform:none}
+.lv[data-look=heartbeat] .w{transform:scale(.4)}
+.lv[data-look=heartbeat] .w.now{animation:beat .7s ease-in-out both}
+@keyframes beat{0%{scale:1}20%{scale:1.22}40%{scale:1.02}60%{scale:1.16}100%{scale:1.08}}
+.lv[data-look=snap] .w{transform:translateX(2.2em) skewX(-28deg);transition:opacity .08s,transform .28s cubic-bezier(.1,1.3,.3,1)}
+.lv[data-look=bubble] .w{border-radius:1em;padding:0 .18em;transition:opacity .2s,transform .55s cubic-bezier(.25,1.6,.4,1),background-color .2s}
+.lv[data-look=bubble] .w:not(.in){transform:scale(.3)}
+.lv[data-look=bubble] .w.now{background:rgb(var(--ink,255 255 255))}
+.lv[data-look=bubble] .w.now .l{color:#15131c!important;-webkit-text-fill-color:#15131c!important;background:none!important}
+
+/* ---- one word at a time, carrying on from line to line ---- */
+.lv:is([data-look=tunnel],[data-look=carousel],[data-look=reel],[data-look=coin]) :is(.line,.line.on){top:0;bottom:0;transform:none}
+.lv:is([data-look=tunnel],[data-look=carousel],[data-look=reel],[data-look=coin]) .l{--a:1!important}
+.lv:is([data-look=tunnel],[data-look=carousel],[data-look=reel],[data-look=coin]) .w{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:min(calc(135cqw / var(--c)),25cqh);opacity:0;visibility:hidden;transition:transform .5s cubic-bezier(.2,1,.3,1),opacity .3s,visibility .5s}
+.lv:is([data-look=tunnel],[data-look=carousel],[data-look=reel],[data-look=coin]) .w.now{visibility:visible;opacity:1;transform:translateY(-50%)}
+/* tunnel: out of the middle of the screen, then straight past you */
+.lv[data-look=tunnel] .w{transform:translateY(-50%) scale(.04)}
+.lv.solo[data-look=tunnel] .line .w.next{visibility:visible;opacity:.45!important;transform:translateY(-50%) scale(.14)!important}
+.lv[data-look=tunnel] .w.now{z-index:1}
+.lv[data-look=tunnel] .w.in:not(.now){transform:translateY(-50%) scale(3.4);transition-duration:.3s,.22s,.3s}
+/* carousel: in from the right, out to the left */
+.lv[data-look=carousel] .w{transform:translate(55cqw,-50%) scale(.3)}
+.lv.solo[data-look=carousel] .line .w.next{visibility:visible;opacity:.4!important;transform:translate(31cqw,calc(-50% + 27cqh)) scale(.32)!important}
+.lv[data-look=carousel] .w.a1{visibility:visible;opacity:.4;transform:translate(-31cqw,calc(-50% - 27cqh)) scale(.32)}
+.lv[data-look=carousel] .w.in:not(.now,.a1){transform:translate(-55cqw,-50%) scale(.2)}
+/* reel: a wheel of words turning upward */
+.lv[data-look=reel] .w{transform:translateY(calc(-50% + 46cqh)) rotateX(75deg) scale(.5)}
+.lv.solo[data-look=reel] .line .w.next{visibility:visible;opacity:.4!important;transform:translateY(calc(-50% + 27cqh)) scale(.55)!important}
+.lv[data-look=reel] .w.a1{visibility:visible;opacity:.4;transform:translateY(calc(-50% - 27cqh)) scale(.55)}
+.lv[data-look=reel] .w.in:not(.now,.a1){transform:translateY(calc(-50% - 46cqh)) rotateX(-75deg) scale(.5)}
+/* coin: each word flips over to the next */
+.lv[data-look=coin] .w{transform:translateY(-50%) perspective(8em) rotateX(-90deg)}
+.lv.solo[data-look=coin] .line .w.next{visibility:hidden;transform:translateY(-50%) perspective(8em) rotateX(-90deg)!important}
+.lv.solo[data-look=coin] .line .w.now{transition-delay:.12s}
+.lv[data-look=coin] .w.in:not(.now){transform:translateY(-50%) perspective(8em) rotateX(90deg);transition-duration:.14s,.14s,.14s}
+
+/* ---- between lines: the old one gets out of the way fast, the next word waits underneath ---- */
+.lv.solo .line.past{transition:opacity .14s,transform .35s,visibility .14s}
+.lv.solo .line.on{transition:opacity .14s,transform .45s cubic-bezier(.22,1,.36,1),visibility .14s}
+.lv.solo .line.handoff{transition:none}
+.lv.solo[data-look] .line .w.w.peek{display:block;position:absolute;left:0;right:0;top:100%;width:auto;margin:.35em 0 0;padding:0;text-align:center;font-size:.62em;line-height:1.2;background:none}
+.lv.solo[data-look] .line .w.w.peek:not(.next){display:none}
+.lv.solo[data-look] .line .w.w.peek.next{transform:none!important;opacity:.9!important;animation:peek .25s ease-out!important}
+@keyframes peek{from{opacity:0;translate:0 .5em}}
+.lv.solo[data-look] .line .w.w.carried{transform-origin:center!important;transition:none!important;animation:none!important;transform:none!important;opacity:1!important;clip-path:none}
+/* room between words for the one that swells */
+.lv.solo:not([data-look=cascade],[data-look=stack],[data-look=zoom],[data-look=float],[data-look=drift],[data-look=scatter],[data-look=cinema],[data-look=smear],[data-look=tilt],[data-look=depth],[data-look=tunnel],[data-look=carousel],[data-look=reel],[data-look=coin],[data-look=ribbon]) .line .w:not(.peek){margin-inline:.07em}
+@keyframes beat{0%{scale:1}20%{scale:1.14}40%{scale:1.01}60%{scale:1.11}100%{scale:1.07}}
+.lv[data-look=underline] .w::after{right:0}
+
+/* ---- ribbon: a carousel that only moves sideways ---- */
+.lv[data-look=ribbon] :is(.line,.line.on){top:0;bottom:0;left:0;right:0;transform:none}
+.lv[data-look=ribbon]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)!important;mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)!important}
+.lv[data-look=ribbon] .l{--a:1!important}
+.lv[data-look=ribbon] .w{--x:60cqw;position:absolute;left:50%;top:50%;width:max-content;font-size:min(calc(120cqw / var(--c)),22cqh);opacity:0;visibility:hidden;
+  transform:translate(calc(-50% + var(--x)),-50%) scale(.55);transition:transform .45s cubic-bezier(.25,1,.3,1),opacity .3s,visibility .45s}
+.lv[data-look=ribbon] .w:is(.a1,.n2){visibility:visible;opacity:.25}
+.lv[data-look=ribbon] .w.a1{opacity:.4}
+.lv.solo[data-look=ribbon] .line .w.next{visibility:visible;opacity:.45!important;transform:translate(calc(-50% + var(--x)),-50%) scale(.55)!important}
+.lv[data-look=ribbon] .w.now{visibility:visible;opacity:1;transform:translate(calc(-50% + var(--x)),-50%)}
+
+/* ---- surge: words leap up into place, left to right, and keep moving ---- */
+.lv[data-look=surge] .l{--a:1!important}
+.lv[data-look=surge] .w{--t:-16deg;opacity:0;transform:translateY(1.9em) rotate(var(--t)) scale(.2);transition:transform .5s cubic-bezier(.2,1.9,.35,1),opacity .12s,color .2s}
+.lv[data-look=surge] .w:nth-of-type(even){--t:16deg}
+.lv.solo[data-look=surge] .line .w.next{opacity:.3!important;transform:translateY(.85em) rotate(var(--t)) scale(.65)!important}
+.lv[data-look=surge] .w.in{opacity:.85;transform:none}
+.lv[data-look=surge] .w.in:not(.now){animation:ride .75s ease-in-out calc(var(--slot) * -.25s) infinite alternate}
+.lv[data-look=surge] .w.now{opacity:1;animation:surge .5s cubic-bezier(.2,1.5,.4,1) both}
+.lv[data-look=surge] .w.now .l{color:rgb(var(--mark))!important;-webkit-text-fill-color:rgb(var(--mark))!important;background:none!important}
+@keyframes ride{from{translate:0 -.09em;rotate:-2.5deg}to{translate:0 .09em;rotate:2.5deg}}
+@keyframes surge{0%{scale:1;translate:0 .2em}40%{scale:1.18;translate:0 -.24em;rotate:-4deg}100%{scale:1.1;translate:0 0}}
+
+/* ---- torrent: the new cascade. One endless staircase that flows upward; letters pour into the sung word ---- */
+.lv.solo[data-look=torrent] :is(.line,.line.on){top:0;bottom:0;transform:none}
+.lv.solo[data-look=torrent] .line .w.w{position:absolute;left:calc(50% + var(--sway) * 8cqw);top:50%;width:max-content;margin:0;translate:-50% 0;
+  font-size:min(calc(95cqw / var(--c)),15cqh);line-height:1.15;opacity:0;visibility:hidden;transform:translateY(calc(-50% + (var(--j) - var(--cur,0)) * 19cqh)) scale(.72)!important;
+  transition:transform .6s cubic-bezier(.22,1.15,.36,1),opacity .35s,visibility .6s}
+.lv.solo[data-look=torrent] .line .w.w.peek{display:none}
+.lv.solo[data-look=torrent] .line .w.w.a2{visibility:visible;opacity:.22}
+.lv.solo[data-look=torrent] .line .w.w.a1{visibility:visible;opacity:.5}
+.lv.solo[data-look=torrent] .line .w.w.next{visibility:visible;opacity:.38!important}
+.lv.solo[data-look=torrent] .line .w.w.n2{visibility:visible;opacity:.18}
+.lv.solo[data-look=torrent] .line .w.w.now{visibility:visible;opacity:1;transform:translateY(-50%) scale(1.18)!important}
+.lv[data-look=torrent] .l{transition:transform .4s cubic-bezier(.3,1.8,.4,1),color .2s}
+.lv[data-look=torrent] .w.now .l:not(.lit){transform:translateY(-.35em) rotate(-10deg)}
+.lv[data-look=torrent] .w.now .l.lit{transform:none!important}
+
+/* ---- glass lettering (Apple): a clear body with a lit bevel, on the current line or on all lines ---- */
+body.lg-now .lv .line.on .w,body.lg-all .lv .line .w{filter:url(#gl)!important}
+body.lg-now #words .lv .line.on .w,body.lg-all #words .lv .line .w{filter:url(#gs)!important}
+body:is(.lg-now,.lg-all) .lv .l{text-shadow:none}
+body:is(.lg-now,.lg-all) .lv[data-look=bubble] .w.now{filter:none!important}
+
+/* energy styles */
+.lv:is([data-look=pulse],[data-look=slash],[data-look=spring],[data-look=blast],[data-look=bolt]) .l{--a:1!important}
+.lv:is([data-look=pulse],[data-look=slash],[data-look=spring],[data-look=blast],[data-look=bolt]) .w{opacity:0;margin-inline:.22em;transition:transform .45s cubic-bezier(.2,1.9,.35,1),opacity .15s}
+.lv.solo:is([data-look=pulse],[data-look=slash],[data-look=spring],[data-look=blast],[data-look=bolt]) .line .w.next{opacity:.3!important}
+.lv:is([data-look=pulse],[data-look=slash],[data-look=spring],[data-look=blast],[data-look=bolt]) .w.in{opacity:.8}
+.lv:is([data-look=pulse],[data-look=slash],[data-look=spring],[data-look=blast],[data-look=bolt]) .w.now{opacity:1}
+.lv:is([data-look=pulse],[data-look=slash],[data-look=spring],[data-look=blast],[data-look=bolt]) .w.now .l{color:rgb(var(--mark))!important;-webkit-text-fill-color:rgb(var(--mark))!important;background:none!important}
+.lv:is([data-look=pulse],[data-look=slash],[data-look=spring]) .w::after{content:"";position:absolute;left:0;right:.2em;bottom:-.08em;height:.14em;border-radius:1em;background:rgb(var(--mark));transform:scaleX(0);transition:transform .3s cubic-bezier(.2,2,.35,1)}
+/* pulse: the line opens from the middle and keeps beating */
+.lv[data-look=pulse] .w{transform:scale(.7)}.lv[data-look=pulse] .w.in{transform:none}
+.lv[data-look=pulse] .w.now{transform:translateY(-.1em) scale(1.14)}
+.lv[data-look=pulse] .w::after{right:0;transform-origin:center}
+.lv[data-look=pulse] .w.now::after{transform:scaleX(1.1);animation:beat .42s ease-in-out .25s infinite alternate}
+@keyframes beat{from{scale:.75 1}to{scale:1.08 1.7}}
+/* slash: a tilted stroke whips across */
+.lv[data-look=slash] .w{transform:translateX(-.6em) skewX(-24deg)}.lv[data-look=slash] .w.in{transform:none}
+.lv[data-look=slash] .w.now{transform:skewX(-10deg) scale(1.14)}
+.lv[data-look=slash] .w::after{transform-origin:left;height:.18em;rotate:-4deg}
+.lv[data-look=slash] .w.now::after{transform:scaleX(1.15)}
+/* spring: the word jumps off a bouncing bar */
+.lv[data-look=spring] .w{transform:translateY(.8em)}.lv[data-look=spring] .w.in{transform:none}
+.lv[data-look=spring] .w.now{animation:hop .55s cubic-bezier(.2,1.5,.4,1)}
+.lv[data-look=spring] .w::after{transform-origin:left}
+.lv[data-look=spring] .w.now::after{transform:none;animation:boing .55s ease-out}
+@keyframes hop{35%{translate:0 -.35em;scale:.92 1.2}65%{translate:0 .04em;scale:1.14 .9}}
+@keyframes boing{35%{translate:0 .42em;scale:1.15 1.6}65%{translate:0 -.08em}}
+/* blast: slams down from the front */
+.lv[data-look=blast] .w{transform:scale(2.6)}.lv[data-look=blast] .w.in{transform:none}
+.lv[data-look=blast] .w.now{animation:slam .45s cubic-bezier(.2,1.4,.4,1);transform:scale(1.14)}
+@keyframes slam{0%{scale:2;opacity:0}55%{scale:.86;opacity:1}}
+/* bolt: words shoot in from both sides */
+.lv[data-look=bolt] .w{transform:translateX(-2.5em) skewX(30deg)}.lv[data-look=bolt] .w:nth-of-type(even){transform:translateX(2.5em) skewX(-30deg)}
+.lv[data-look=bolt] .w.in{transform:none}.lv[data-look=bolt] .w.now{transform:translateY(-.16em) scale(1.16) rotate(-3deg)}
+
+/* 3D space */
+.lv.solo:is([data-look=orbit],[data-look=flyby],[data-look=runway],[data-look=prism]) :is(.line,.line.on){top:0;bottom:0;transform:none;perspective:85cqw}
+.lv.solo:is([data-look=orbit],[data-look=flyby],[data-look=runway],[data-look=prism]) .l{--a:1!important}
+.lv.solo:is([data-look=orbit],[data-look=flyby],[data-look=runway],[data-look=prism]) .line .w.w{position:absolute;left:0;right:0;top:50%;margin:0;text-align:center;translate:0 -50%;font-size:min(calc(125cqw / var(--c)),19cqh);opacity:0;visibility:hidden;transition:transform .55s cubic-bezier(.2,1.2,.35,1),opacity .35s,visibility .55s}
+.lv.solo:is([data-look=orbit],[data-look=flyby],[data-look=runway],[data-look=prism]) .line .w.w:is(.a1,.a2,.next,.n2,.n3,.now){visibility:visible}
+.lv.solo:is([data-look=orbit],[data-look=flyby],[data-look=runway],[data-look=prism]) .line .w.w.now{opacity:1!important;z-index:5}
+.lv.solo:is([data-look=orbit],[data-look=flyby],[data-look=runway],[data-look=prism]) .line .w.w.a1{opacity:.4}
+.lv.solo:is([data-look=orbit],[data-look=flyby],[data-look=runway],[data-look=prism]) .line .w.w.next{opacity:.45!important;z-index:3}
+.lv.solo:is([data-look=orbit],[data-look=flyby],[data-look=runway],[data-look=prism]) .line .w.w.n2{opacity:.22}
+.lv.solo:is([data-look=orbit],[data-look=flyby],[data-look=runway],[data-look=prism]) .w.now .l{text-shadow:0 .03em 0 rgb(var(--mark)/.7),0 .07em 0 rgb(var(--mark)/.4),0 .2em .3em #0009}
+
+/* tunnel, calmer: a short rush toward you through expanding rings */
+.lv.solo[data-look=tunnel] .line .w{transform:translateY(-50%) scale(.45)}
+.lv.solo[data-look=tunnel] .line .w.next{visibility:visible;opacity:.35!important;transform:translateY(65%) scale(.42)!important}
+.lv.solo[data-look=tunnel] .line .w.now{transform:translateY(-50%) scale(1.04)}
+.lv.solo[data-look=tunnel] .line .w.in:not(.now){opacity:0;transform:translateY(-50%) scale(1.7)}
+.lv[data-look=tunnel] .ring{display:block;position:absolute;inset:0;pointer-events:none}
+.lv[data-look=tunnel] .ring::before,.lv[data-look=tunnel] .ring::after{content:"";position:absolute;left:50%;top:50%;width:80cqmin;aspect-ratio:1;margin:-40cqmin;border-radius:50%;border:2px solid rgb(var(--mark)/.6);animation:ring 1.8s linear infinite;opacity:0}
+.lv[data-look=tunnel] .ring::after{animation-delay:-.9s}
+@keyframes ring{0%{transform:scale(.15);opacity:0}30%{opacity:.55}100%{transform:scale(1.7);opacity:0}}
+.lv.solo[data-look=orbit] .line .w.w{transform:translate3d(0cqw,0cqh,-140cqw)!important}
+.lv.solo[data-look=orbit] .line .w.w.a2{transform:translate3d(-14cqw,-25cqh,-90cqw) rotateY(25deg)!important}
+.lv.solo[data-look=orbit] .line .w.w.a1{transform:translate3d(-34cqw,-23cqh,-40cqw) rotateY(40deg)!important}
+.lv.solo[data-look=orbit] .line .w.w.now{transform:translate3d(0cqw,0cqh,4cqw)!important}
+.lv.solo[data-look=orbit] .line .w.w.next{transform:translate3d(33cqw,24cqh,-40cqw) rotateY(-40deg)!important}
+.lv.solo[data-look=orbit] .line .w.w.n2{transform:translate3d(13cqw,26cqh,-90cqw) rotateY(-25deg)!important}
+.lv.solo[data-look=orbit] .line .w.w.n3{transform:translate3d(0cqw,30cqh,-140cqw)!important}
+.lv.solo[data-look=runway] .line .w.w{transform:translate3d(0cqw,-36cqh,-160cqw) rotateX(35deg)!important}
+.lv.solo[data-look=runway] .line .w.w.a1{transform:translate3d(0cqw,30cqh,6cqw) rotateX(48deg)!important}
+.lv.solo[data-look=runway] .line .w.w.now{transform:translate3d(0cqw,8cqh,0cqw)!important}
+.lv.solo[data-look=runway] .line .w.w.next{transform:translate3d(0cqw,-13cqh,-28cqw) rotateX(22deg)!important}
+.lv.solo[data-look=runway] .line .w.w.n2{transform:translate3d(0cqw,-27cqh,-65cqw) rotateX(30deg)!important}
+.lv.solo[data-look=runway] .line .w.w.n3{transform:translate3d(0cqw,-36cqh,-110cqw) rotateX(35deg)!important}
+.lv.solo[data-look=prism] .line .w.w{transform:translateZ(-24cqh) rotateX(-180deg) translateZ(24cqh)!important}
+.lv.solo[data-look=prism] .line .w.w.a1{transform:translateZ(-24cqh) rotateX(55deg) translateZ(24cqh)!important}
+.lv.solo[data-look=prism] .line .w.w.a2{transform:translateZ(-24cqh) rotateX(105deg) translateZ(24cqh)!important}
+.lv.solo[data-look=prism] .line .w.w.now{transform:none!important}
+.lv.solo[data-look=prism] .line .w.w.next{transform:translateZ(-24cqh) rotateX(-55deg) translateZ(24cqh)!important}
+.lv.solo[data-look=prism] .line .w.w.n2{transform:translateZ(-24cqh) rotateX(-105deg) translateZ(24cqh)!important}
+.lv.solo[data-look=prism] .line .w.w{backface-visibility:hidden}
+.lv.solo:is([data-look=pulse],[data-look=slash],[data-look=spring],[data-look=blast],[data-look=bolt]) .line .w.w:not(.peek){margin-inline:.26em}
+
+.lv.solo:is([data-look=helix],[data-look=cards],[data-look=hall],[data-look=horizon]) :is(.line,.line.on){top:0;bottom:0;transform:none;perspective:85cqw}
+.lv.solo:is([data-look=helix],[data-look=cards],[data-look=hall],[data-look=horizon]) .l{--a:1!important}
+.lv.solo:is([data-look=helix],[data-look=cards],[data-look=hall],[data-look=horizon]) .line .w.w{position:absolute;left:0;right:0;top:50%;margin:0;text-align:center;translate:0 -50%;font-size:min(calc(125cqw / var(--c)),19cqh);opacity:0;visibility:hidden;transition:transform .55s cubic-bezier(.2,1.2,.35,1),opacity .35s,visibility .55s}
+.lv.solo:is([data-look=helix],[data-look=cards],[data-look=hall],[data-look=horizon]) .line .w.w:is(.a1,.a2,.next,.n2,.n3,.now){visibility:visible}
+.lv.solo:is([data-look=helix],[data-look=cards],[data-look=hall],[data-look=horizon]) .line .w.w.now{opacity:1!important;z-index:5}
+.lv.solo:is([data-look=helix],[data-look=cards],[data-look=hall],[data-look=horizon]) .line .w.w.a1{opacity:.4}
+.lv.solo:is([data-look=helix],[data-look=cards],[data-look=hall],[data-look=horizon]) .line .w.w.next{opacity:.45!important;z-index:3}
+.lv.solo:is([data-look=helix],[data-look=cards],[data-look=hall],[data-look=horizon]) .line .w.w.n2{opacity:.22}
+.lv.solo:is([data-look=helix],[data-look=cards],[data-look=hall],[data-look=horizon]) .w.now .l{text-shadow:0 .03em 0 rgb(var(--mark)/.7),0 .07em 0 rgb(var(--mark)/.4),0 .2em .3em #0009}
+/* flyby: one clean line of flight, from far away, up to you, then past */
+.lv.solo[data-look=flyby] .line .w.w{transform:translate3d(0cqw,-36cqh,-220cqw)!important}
+.lv.solo[data-look=flyby] .line .w.w.a1{transform:translate3d(0cqw,20cqh,48cqw)!important}
+.lv.solo[data-look=flyby] .line .w.w.a2{transform:translate3d(0cqw,30cqh,60cqw)!important}
+.lv.solo[data-look=flyby] .line .w.w.now{transform:translate3d(0cqw,4cqh,0cqw)!important}
+.lv.solo[data-look=flyby] .line .w.w.next{transform:translate3d(0cqw,-22cqh,-55cqw)!important}
+.lv.solo[data-look=flyby] .line .w.w.n2{transform:translate3d(0cqw,-33cqh,-130cqw)!important}
+.lv.solo[data-look=flyby] .line .w.w.n3{transform:translate3d(0cqw,-36cqh,-220cqw)!important}
+.lv.solo[data-look=flyby] .line .w.w.a1{opacity:0}
+/* helix: a spiral staircase */
+.lv.solo[data-look=helix] .line .w.w{transform:translate3d(0cqw,40cqh,-150cqw)!important}
+.lv.solo[data-look=helix] .line .w.w.a2{transform:translate3d(10cqw,-34cqh,-90cqw) rotateY(-30deg)!important}
+.lv.solo[data-look=helix] .line .w.w.a1{transform:translate3d(-30cqw,-20cqh,-35cqw) rotateY(35deg)!important}
+.lv.solo[data-look=helix] .line .w.w.now{transform:translate3d(0cqw,0cqh,3cqw)!important}
+.lv.solo[data-look=helix] .line .w.w.next{transform:translate3d(30cqw,19cqh,-35cqw) rotateY(-35deg)!important}
+.lv.solo[data-look=helix] .line .w.w.n2{transform:translate3d(-10cqw,32cqh,-90cqw) rotateY(25deg)!important}
+/* cards: a deep stack, the sung word peels off the front */
+.lv.solo[data-look=cards] .line .w.w{transform:translate3d(0cqw,-30cqh,-170cqw)!important}
+.lv.solo[data-look=cards] .line .w.w.a1{transform:translate3d(-55cqw,10cqh,10cqw) rotateZ(-14deg) rotateY(45deg)!important}
+.lv.solo[data-look=cards] .line .w.w.now{transform:translate3d(0cqw,8cqh,4cqw)!important}
+.lv.solo[data-look=cards] .line .w.w.next{transform:translate3d(4cqw,-9cqh,-30cqw)!important}
+.lv.solo[data-look=cards] .line .w.w.n2{transform:translate3d(8cqw,-22cqh,-65cqw)!important}
+.lv.solo[data-look=cards] .line .w.w.n3{transform:translate3d(12cqw,-32cqh,-105cqw)!important}
+.lv.solo[data-look=cards] .line .w.w.a1{opacity:0}
+/* hall: words hang on the two walls and swing out to face you */
+/* horizon: words rise out of a lit horizon and leave a reflection on the water */
+.lv[data-look=horizon] .ring{display:block;position:absolute;left:4%;right:4%;top:60%;height:2px;background:linear-gradient(90deg,transparent,rgb(var(--mark)),transparent);box-shadow:0 0 18px 2px rgb(var(--mark)/.45)}
+.lv.solo[data-look=horizon] .line .w.w{top:60%;translate:0 -100%}
+.lv.solo[data-look=horizon] .line .w.w{transform:translateY(60%) scale(.3)!important}
+.lv.solo[data-look=horizon] .line .w.w.a1{transform:translate3d(-36cqw,0,0) scale(.3)!important}
+.lv.solo[data-look=horizon] .line .w.w.a2{transform:translate3d(-44cqw,0,0) scale(.2)!important}
+.lv.solo[data-look=horizon] .line .w.w.now{transform:translateY(-4%)!important}
+.lv.solo[data-look=horizon] .line .w.w.next{transform:translate3d(31cqw,0,0) scale(.32)!important}
+.lv.solo[data-look=horizon] .line .w.w.n2{transform:translate3d(43cqw,0,0) scale(.2)!important}
+.lv.solo[data-look=horizon] .line .w.w.n3{transform:translateY(60%) scale(.2)!important}
+.lv[data-look=horizon] .w.now::after{content:attr(data-t);position:absolute;left:0;right:0;top:100%;transform:scaleY(-.7);color:rgb(var(--ink,255 255 255)/.22);-webkit-mask-image:linear-gradient(transparent 25%,#000);mask-image:linear-gradient(transparent 25%,#000);pointer-events:none}
+/* more energy */
+.lv:is([data-look=clamp],[data-look=marker],[data-look=rocket]) .l{--a:1!important}
+.lv:is([data-look=clamp],[data-look=marker],[data-look=rocket]) .w{opacity:0;transition:transform .45s cubic-bezier(.2,1.9,.35,1),opacity .15s}
+.lv.solo:is([data-look=clamp],[data-look=marker],[data-look=rocket]) .line .w.w:not(.peek){margin-inline:.26em}
+.lv.solo:is([data-look=clamp],[data-look=marker],[data-look=rocket]) .line .w.next{opacity:.3!important}
+.lv:is([data-look=clamp],[data-look=marker],[data-look=rocket]) .w.in{opacity:.8;transform:none}
+.lv:is([data-look=clamp],[data-look=marker],[data-look=rocket]) .w.now{opacity:1;transform:translateY(-.08em) scale(1.14)}
+.lv:is([data-look=clamp],[data-look=rocket]) .w.now .l{color:rgb(var(--mark))!important;-webkit-text-fill-color:rgb(var(--mark))!important;background:none!important}
+.lv[data-look=clamp] .w::before,.lv[data-look=clamp] .w::after{content:"";position:absolute;left:0;right:0;height:.11em;border-radius:1em;background:rgb(var(--mark));transform:scaleX(0);transition:transform .3s cubic-bezier(.2,2,.35,1)}
+.lv[data-look=clamp] .w::before{top:-.04em}.lv[data-look=clamp] .w::after{bottom:-.08em}
+.lv[data-look=clamp] .w.now::before,.lv[data-look=clamp] .w.now::after{transform:scaleX(1.12)}
+.lv[data-look=marker] .w{isolation:isolate}
+.lv[data-look=marker] .w::before{content:"";position:absolute;inset:.08em -.12em;z-index:-1;border-radius:.2em;background:rgb(var(--mark));transform:scaleX(0);transition:transform .28s cubic-bezier(.2,1.8,.35,1)}
+.lv[data-look=marker] .w.now::before{transform:none;rotate:-2deg}
+.lv[data-look=marker] .w.now .l{color:#14121a!important;-webkit-text-fill-color:#14121a!important;background:none!important;text-shadow:none}
+.lv[data-look=rocket] .w{transform:translateY(2.2em) scale(.6,1.6)}
+.lv[data-look=rocket] .w.now{animation:launch .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes launch{0%{translate:0 1.4em;scale:.7 1.5}55%{translate:0 -.3em;scale:1.1 .9}}
+
+/* new 3D looks */
+.lv.solo:is([data-look=tower],[data-look=plank],[data-look=rail],[data-look=hyper]) :is(.line,.line.on){top:0;bottom:0;transform:none;perspective:85cqw}
+.lv.solo:is([data-look=tower],[data-look=plank],[data-look=rail],[data-look=hyper]) .l{--a:1!important}
+.lv.solo:is([data-look=tower],[data-look=plank],[data-look=rail],[data-look=hyper]) .line .w.w{position:absolute;top:50%;margin:0;opacity:0;visibility:hidden;transition:transform .5s cubic-bezier(.2,1.25,.35,1),opacity .3s,visibility .5s}
+.lv.solo:is([data-look=tower],[data-look=plank],[data-look=rail],[data-look=hyper]) .line .w.w:is(.a1,.next,.n2,.now){visibility:visible}
+.lv.solo:is([data-look=tower],[data-look=plank],[data-look=rail],[data-look=hyper]) .line .w.w.now{opacity:1!important;z-index:5}
+.lv.solo:is([data-look=tower],[data-look=plank],[data-look=rail],[data-look=hyper]) .line .w.w.a1{opacity:.35}
+.lv.solo:is([data-look=tower],[data-look=plank],[data-look=rail],[data-look=hyper]) .line .w.w.next{opacity:.45!important;z-index:3}
+.lv.solo:is([data-look=tower],[data-look=plank],[data-look=rail],[data-look=hyper]) .line .w.w.n2{opacity:.2}
+/* every 3D word is sized and centred on its own width, so none can leave the screen */
+.lv.solo:is([data-look=orbit],[data-look=flyby],[data-look=runway],[data-look=prism],[data-look=helix],[data-look=cards],[data-look=hall],[data-look=horizon],[data-look=tower],[data-look=plank],[data-look=rail],[data-look=hyper]) .line .w.w{left:50%;right:auto;width:max-content;translate:-50% -50%;font-size:min(calc(112cqw / var(--c)),17cqh)}
+.lv.solo[data-look=horizon] .line .w.w{translate:-50% -100%}
+/* tower: words climb a column that turns in depth */
+.lv.solo[data-look=tower] .line .w.w{transform:translate3d(0cqw,38cqh,-120cqw)!important}
+.lv.solo[data-look=tower] .line .w.w.a1{transform:translate3d(-5cqw,-24cqh,-45cqw) rotateY(40deg)!important}
+.lv.solo[data-look=tower] .line .w.w.now{transform:translate3d(0cqw,0cqh,3cqw)!important}
+.lv.solo[data-look=tower] .line .w.w.next{transform:translate3d(5cqw,23cqh,-35cqw) rotateY(-35deg)!important}
+.lv.solo[data-look=tower] .line .w.w.n2{transform:translate3d(0cqw,36cqh,-90cqw) rotateY(30deg)!important}
+/* plank: a highlighted board tips up out of the floor */
+.lv.solo[data-look=plank] .line .w.w{transform:translate3d(0cqw,30cqh,-80cqw) rotateX(70deg)!important}
+.lv.solo[data-look=plank] .line .w.w.a1{transform:translate3d(0cqw,-27cqh,-50cqw) rotateX(-40deg)!important}
+.lv.solo[data-look=plank] .line .w.w.now{transform:translate3d(0cqw,0cqh,2cqw)!important}
+.lv.solo[data-look=plank] .line .w.w.next{transform:translate3d(0cqw,23cqh,-20cqw) rotateX(40deg)!important}
+.lv.solo[data-look=plank] .line .w.w.n2{transform:translate3d(0cqw,34cqh,-60cqw) rotateX(55deg)!important}
+/* rail: words ride toward you on a lit track */
+.lv.solo[data-look=rail] .line .w.w{transform:translate3d(0cqw,-36cqh,-170cqw)!important}
+.lv.solo[data-look=rail] .line .w.w.a1{transform:translate3d(-14cqw,28cqh,0cqw) rotateY(35deg)!important}
+.lv.solo[data-look=rail] .line .w.w.now{transform:translate3d(0cqw,6cqh,4cqw)!important}
+.lv.solo[data-look=rail] .line .w.w.next{transform:translate3d(9cqw,-17cqh,-40cqw) rotateY(-20deg)!important}
+.lv.solo[data-look=rail] .line .w.w.n2{transform:translate3d(14cqw,-30cqh,-95cqw) rotateY(-25deg)!important}
+/* hyper: 3D, energy and a highlight together */
+.lv.solo[data-look=hyper] .line .w.w{transform:translate3d(0cqw,0cqh,-200cqw)!important}
+.lv.solo[data-look=hyper] .line .w.w.a1{transform:translate3d(-22cqw,-28cqh,-45cqw) rotateY(45deg) rotate(-8deg)!important}
+.lv.solo[data-look=hyper] .line .w.w.now{transform:translate3d(0cqw,0cqh,5cqw) rotate(-3deg)!important}
+.lv.solo[data-look=hyper] .line .w.w.next{transform:translate3d(21cqw,25cqh,-40cqw) rotateY(-45deg) rotate(6deg)!important}
+.lv.solo[data-look=hyper] .line .w.w.n2{transform:translate3d(-18cqw,32cqh,-100cqw) rotateY(35deg)!important}
+.lv.solo:is([data-look=plank],[data-look=hyper]) .line .w.w.now{background:rgb(var(--mark));color:#14121a;border-radius:.2em;padding:0 .14em}
+.lv.solo:is([data-look=plank],[data-look=hyper]) .line .w.w.now .l{color:#14121a!important;-webkit-text-fill-color:#14121a!important;background:none!important;text-shadow:none!important}
+.lv.solo:is([data-look=rail],[data-look=hyper]) .line .w.w.now::after{content:"";position:absolute;left:0;right:0;bottom:-.18em;height:.11em;border-radius:1em;background:rgb(var(--mark));animation:beat .4s ease-in-out infinite alternate}
+.lv.solo[data-look=rail] .line .w.w.now .l{color:rgb(var(--mark))!important;-webkit-text-fill-color:rgb(var(--mark))!important;background:none!important}
+/* new flat looks */
+.lv:is([data-look=jolt],[data-look=swipe],[data-look=flash]) .l{--a:1!important}
+.lv:is([data-look=jolt],[data-look=swipe],[data-look=flash]) .w{opacity:0;transition:transform .4s cubic-bezier(.2,1.9,.35,1),opacity .15s}
+.lv.solo:is([data-look=jolt],[data-look=swipe],[data-look=flash]) .line .w.w:not(.peek){margin-inline:.26em}
+.lv.solo:is([data-look=jolt],[data-look=swipe],[data-look=flash]) .line .w.next{opacity:.3!important}
+.lv:is([data-look=jolt],[data-look=swipe],[data-look=flash]) .w.in{opacity:.8;transform:none}
+.lv:is([data-look=jolt],[data-look=swipe],[data-look=flash]) .w.now{opacity:1;transform:scale(1.12)}
+/* jolt: each word jumps in with a sharp kick */
+.lv[data-look=jolt] .w{transform:translateY(-.9em) rotate(9deg) scale(1.3)}
+.lv[data-look=jolt] .w.now{animation:jolt .42s ease-out}
+.lv[data-look=jolt] .w.now .l{color:rgb(var(--mark))!important;-webkit-text-fill-color:rgb(var(--mark))!important;background:none!important}
+@keyframes jolt{20%{translate:-.1em 0;rotate:-7deg}45%{translate:.09em 0;rotate:5deg}70%{translate:-.04em 0;rotate:-2deg}}
+/* swipe: a thick underline runs through the word and leaves a trail */
+.lv[data-look=swipe] .w::after{content:"";position:absolute;left:0;right:0;bottom:-.1em;height:.16em;border-radius:1em;background:rgb(var(--mark));transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,1.3,.4,1),opacity .4s}
+.lv[data-look=swipe] .w.in::after{transform:none;opacity:.3}
+.lv[data-look=swipe] .w.now::after{opacity:1}
+/* flash: a highlight snaps open from the middle */
+.lv[data-look=flash] .w{isolation:isolate;transform:scale(.4)}
+.lv[data-look=flash] .w::before{content:"";position:absolute;inset:.06em -.14em;z-index:-1;border-radius:.2em;background:rgb(var(--mark));transform:scale(0,.2);transition:transform .25s cubic-bezier(.2,2,.35,1)}
+.lv[data-look=flash] .w.now::before{transform:none}
+.lv[data-look=flash] .w.now .l{color:#14121a!important;-webkit-text-fill-color:#14121a!important;background:none!important;text-shadow:none!important}
+.lv.solo[data-look=hall] .line .w.w{transform:translate3d(0cqw,-20cqh,-200cqw)!important}
+.lv.solo[data-look=hall] .line .w.w.a1{transform:translate3d(-17cqw,24cqh,-40cqw) rotateY(48deg)!important}
+.lv.solo[data-look=hall] .line .w.w.a2{transform:translate3d(17cqw,31cqh,-90cqw) rotateY(-48deg)!important}
+.lv.solo[data-look=hall] .line .w.w.now{transform:translate3d(0cqw,4cqh,0cqw)!important}
+.lv.solo[data-look=hall] .line .w.w.next{transform:translate3d(16cqw,-18cqh,-35cqw) rotateY(-40deg)!important}
+.lv.solo[data-look=hall] .line .w.w.n2{transform:translate3d(-16cqw,-29cqh,-85cqw) rotateY(40deg)!important}
+.lv.solo[data-look=hall] .line .w.w.n3{transform:translate3d(0cqw,-30cqh,-170cqw)!important}
+.lv.solo:is([data-look=orbit],[data-look=flyby],[data-look=runway],[data-look=prism],[data-look=helix],[data-look=cards],[data-look=hall],[data-look=tower],[data-look=plank],[data-look=rail],[data-look=hyper]) .line .w.w:is(.n2,.n3):not(.now){visibility:hidden}

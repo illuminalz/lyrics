@@ -1,0 +1,166 @@
+#bigclock{display:none}
+#timing2{display:flex;align-items:center;gap:8px}
+#timing2 button{flex:0 0 30%;padding:.62em .3em;border-radius:40px;background:#ffffff14;font-weight:600}
+#timing2 button:active{transform:scale(.93)}
+#timing2 span{flex:1;text-align:center;opacity:.65;font-variant-numeric:tabular-nums}
+#clockrow[hidden]{display:none}
+
+/* ---------- iPad: an iOS style clock above the cover ---------- */
+@media(min-height:501px){
+  body.bigclock #side,body.bigclock.cover #side{display:flex;flex-direction:column;justify-content:center;align-items:center}
+  body.bigclock #bigclock{display:block;flex:none;width:auto;text-align:center;margin-bottom:2.2vh;pointer-events:none;
+    font-family:ui-rounded,-apple-system,"SF Pro Rounded","SF Pro Display",Inter,sans-serif;color:#ffffffe6;text-shadow:0 2px 18px #0006}
+  #bcdate{font-size:clamp(14px,2.2vh,28px);font-weight:600;opacity:.75;white-space:nowrap}
+  #bctime{font-size:clamp(56px,11vh,150px);font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  body.bigclock #clock{display:none!important}
+}
+@media(min-height:501px) and (orientation:landscape){
+  body.bigclock #side>#artwrap{width:min(100%,50vh);flex:none}
+  body.bigclock #side>#deck{width:min(100%,50vh);margin-top:1.6vh;flex:none;align-self:center}
+  body.bigclock.cover #side>#artwrap{width:min(92%,54vh)}
+  body.bigclock.cover #side>#deck{width:min(70vw,42vh);align-self:center}
+}
+@media(min-height:501px) and (orientation:portrait){
+  body.bigclock #bigclock{margin-bottom:1.2vh}
+  body.bigclock #side>#deck{align-self:center}
+  body.bigclock #bctime{font-size:clamp(48px,7vh,120px)}
+  body.bigclock #side>#artwrap{width:min(42vw,23vh)}
+  body.bigclock.cover #side>#artwrap{width:min(80vw,46vh)}
+}
+
+/* ---------- iPhone held upright: song on top, big lyrics, small player at the bottom ---------- */
+@media(orientation:portrait){
+  body.phone{--u:1px}
+  body.pad{--u:min(.2326vw,.152vh)}
+  body.tall #deck #ctl svg{width:74%;height:74%}
+  body.tall #deck #ctl #prev svg,body.tall #deck #ctl #next svg{width:90%;height:90%}
+  body.pad main,body.pad.cover main{padding-left:5vw;padding-right:5vw}
+  body.pad #rail{height:calc(3*var(--u))}
+  body.pad #sheet{font-size:17px}
+  body.tall main,body.tall.cover main{display:grid;grid-template-columns:calc(64*var(--u)) minmax(0,1fr) 36px;
+    grid-template-rows:auto auto minmax(0,1fr) auto auto auto;column-gap:calc(12*var(--u));
+    padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 4px)}
+  body.tall #side,body.tall #deck,body.tall.cover #side,body.tall.cover #deck{display:contents}
+  body.tall #side>#artwrap{grid-area:1/1/3/2;width:calc(64*var(--u));height:calc(64*var(--u));align-self:center}
+  body.tall #art,body.tall #artwrap::before{border-radius:8px;box-shadow:none;font-size:22px}
+  body.tall #deck #title{grid-area:1/2/2/3;align-self:end;margin:0;font-size:calc(21*var(--u));min-width:0}
+  body.tall #deck #artist{grid-area:2/2/3/3;align-self:start;margin:1px 0 0;font-size:calc(18*var(--u));min-width:0}
+  body.tall #view,body.tall.cover #view{grid-area:3/1/4/4;margin:6px -8px 0}
+  body.tall #deck>#times{grid-area:4/1/5/4;margin:2px 0 0;font-size:calc(13*var(--u))}
+  body.tall #deck>#bar{grid-area:5/1/6/4;padding:6px 0;margin:0}
+  body.tall #deck>#ctl{grid-area:6/1/7/4;margin:0}
+  body.tall #deck #ctl button{width:calc(54*var(--u))}
+  body.tall #deck #ctl #play{width:calc(68*var(--u))}
+    /* no lyrics, or lyrics hidden: large cover with the player stacked right under it, all centred */
+  body.tall.cover main{grid-template-rows:minmax(0,1fr) auto auto auto auto auto auto minmax(0,1fr);padding-left:16px;padding-right:16px}
+  body.tall.cover #side>#artwrap{grid-area:2/1/3/4;width:min(100%,54vh);height:auto;justify-self:center}
+  body.tall.cover #art,body.tall.cover #artwrap::before{border-radius:26px;font-size:90px}
+  body.tall.cover #deck #title{grid-area:3/1/4/4;align-self:auto;margin:22px 14px 0;font-size:calc(27*var(--u));text-align:left}
+  body.tall.cover #deck #artist{grid-area:4/1/5/4;align-self:auto;margin:2px 14px 0;font-size:calc(21*var(--u));text-align:left}
+  body.tall.cover #deck>#times{grid-area:5/1/6/4;margin:14px 14px 0;font-size:calc(17*var(--u))}
+  body.tall.cover #deck>#bar{grid-area:6/1/7/4;margin:0 14px;padding:9px 0}
+  body.tall.cover #rail{height:5px}
+  body.tall.cover #fill::after{width:5px;height:16px;top:-5.5px;right:-2.5px}
+  body.tall.cover #deck>#ctl{grid-area:7/1/8/4;margin:10px 4px 0}
+  body.tall.cover #deck #ctl button{width:min(calc(54*var(--u)),100%)}
+  body.tall.cover #deck #ctl #play{width:calc(78*var(--u))}
+  body.tall.cover #deck #ctl #prev svg,body.tall.cover #deck #ctl #next svg{width:88%;height:88%}
+  body.tall.cover #deck #ctl #more svg,body.tall.cover #deck #ctl #rep svg,body.tall.cover #deck #ctl #shuf svg,body.tall.cover #deck #ctl #lyr2 svg{width:66%;height:66%}
+  body.tall.cover #view{display:none}
+
+  /* the list: large, left aligned, only the current line sharp */
+  body.tall #view .lv{-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 5%,#000 82%,transparent)}
+  body.tall #view .lv:is([data-look=apple],[data-look=ripple]) .list{padding:0 14px 0 8px}
+  body.tall #view .lv:is([data-look=apple],[data-look=ripple]) .line{font-size:calc(min(8.6cqw,7cqh) * var(--fs,1));line-height:1.18;margin-bottom:.8em}
+  body.tall #view .lv:is([data-look=apple],[data-look=ripple]):not(.browse) .line:not(.on){filter:blur(1.6px)!important}
+  body.tall #view .lv:is([data-look=apple],[data-look=ripple]) .line.on .w.now{scale:1.04}
+
+  body.phone #sheet{left:8px;right:8px;width:auto;bottom:calc(env(safe-area-inset-bottom) + 8px);max-height:74dvh;font-size:14px}
+}
+
+/* ---------- the buttons: play stays in the exact middle, three places on each side ---------- */
+#deck>#ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto repeat(3,minmax(0,1fr));justify-items:center;align-items:center;column-gap:0}
+#deck #ctl button{grid-row:1;max-width:100%}
+#deck #ctl #more,#deck #ctl #lyr2{position:static;translate:none}
+#ctl #more{grid-column:1}#ctl #shuf{grid-column:2}#ctl #prev{grid-column:3}#ctl #play{grid-column:4}#ctl #next{grid-column:5}#ctl #rep{grid-column:6}#ctl #lyr2{grid-column:7}
+#ctl #rep{position:relative;opacity:.55}
+#deck #ctl #rep svg{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#rep b{display:none;position:absolute;right:8%;top:8%;min-width:14px;height:14px;border-radius:9px;background:#1ed760;color:#000;font:800 10px/14px Inter,sans-serif}
+body.repeat1 #ctl #rep{opacity:1}
+body.repeat1 #deck #ctl #rep svg{stroke:#1ed760}
+body.repeat1 #rep b{display:block}
+#ctl #shuf{opacity:.55}
+#deck #ctl #shuf svg{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.shuffling #ctl #shuf{opacity:1}
+body.shuffling #deck #ctl #shuf svg{stroke:#1ed760}
+#shuf b{display:none;position:absolute;left:50%;bottom:3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#1ed760}
+#ctl #shuf{position:relative}
+body.shuffling #shuf b{display:block}
+#bar{touch-action:none}
+
+/* upright iPad: the clock sits in the top right */
+body.cornerclock #bigclock{display:block;position:fixed;z-index:3;right:5vw;top:calc(env(safe-area-inset-top) + 10px);text-align:right;pointer-events:none;color:#ffffffe6}
+body.cornerclock #bcdate{font-size:calc(11*var(--u));font-weight:600;opacity:.7}
+body.cornerclock #bctime{font-size:calc(34*var(--u));font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+body.cornerclock:not(.cover) #deck #title,body.cornerclock:not(.cover) #deck #artist{margin-right:calc(125*var(--u))}
+body.cornerclock #clock{display:none!important}
+
+/* upright: slimmer player icons, and a smaller top on iPad */
+@media(orientation:portrait){
+  body.tall #deck #ctl svg{width:68%;height:68%}
+  body.tall #deck #ctl #prev svg,body.tall #deck #ctl #next svg{width:80%;height:80%}
+  body.tall #deck #ctl :is(#prev,#next,#play) svg path{stroke-width:.3}
+  body.tall #deck #ctl #play .pa rect{transform-box:fill-box;transform-origin:center;transform:scaleX(.68)}
+  body.tall #deck #ctl :is(#shuf,#rep,#lyr2) svg path{stroke-width:1.4}
+  body.tall #deck #ctl #more circle{transform-box:fill-box;transform-origin:center;transform:scale(.75)}
+  body.pad main{grid-template-columns:calc(52*var(--u)) minmax(0,1fr) 36px}
+  body.pad #side>#artwrap{width:calc(52*var(--u));height:calc(52*var(--u))}
+  body.pad #deck #title{font-size:calc(16*var(--u))}
+  body.pad #deck #artist{font-size:calc(13*var(--u))}
+  body.pad.cover main{grid-template-columns:calc(52*var(--u)) minmax(0,1fr) 36px}
+  body.pad.cover #side>#artwrap{width:min(100%,54vh);height:auto}
+  body.pad.cover #deck #title{font-size:calc(21*var(--u))}
+  body.pad.cover #deck #artist{font-size:calc(17*var(--u))}
+  body.pad.cornerclock #bcdate{font-size:calc(10*var(--u))}
+  body.pad.cornerclock #bctime{font-size:calc(28*var(--u))}
+}
+/* iPhone on its side: a big cover, with the player under it, centred in the left column */
+@media(orientation:landscape) and (max-height:500px){
+  body.phone main{grid-template-columns:42% 58%}
+  body.phone.cover main{grid-template-columns:100% 0%}
+  body.phone #side,body.phone.cover #side{justify-content:center;align-items:center;padding:4px 8px}
+  body.phone #side>#artwrap,body.phone.cover #side>#artwrap{width:min(100%,52vh);flex:none}
+  body.phone #side>#deck,body.phone.cover #side>#deck{width:min(100%,300px);margin-top:8px;padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  body.phone #deck #title{font-size:15px}
+  body.phone #deck #artist{font-size:12px;margin:0}
+  body.phone #deck #times{font-size:10px}
+  body.phone #deck #bar{padding:5px 0;margin:0}
+  body.phone #deck #ctl{margin:0}
+  body.phone #deck #ctl button{width:40px}
+}
+/* the three-dot menu: keep its blur and shadow inside the rounded panel */
+body #sheet{clip-path:inset(0 round 22px);isolation:isolate;box-shadow:inset 0 1px 0 #ffffff2e!important}
+body:not(.solid) #sheet{-webkit-backdrop-filter:blur(18px) saturate(1.7)!important;backdrop-filter:blur(18px) saturate(1.7)!important}
+
+/* iPhone on its side: cover and player share one centre line, a little lower */
+@media(orientation:landscape) and (max-height:500px){
+  body.phone #side,body.phone.cover #side{padding-top:28px}
+  body.phone #side>#artwrap,body.phone.cover #side>#artwrap,
+  body.phone #side>#deck,body.phone.cover #side>#deck{align-self:center;margin-left:auto;margin-right:auto}
+}
+
+/* word spacing, set from the menu */
+#lyrics .line{word-spacing:var(--ws,0em)}
+/* iPhone on its side with lyrics hidden: bigger cover, tighter player, nothing overlapping */
+@media(orientation:landscape) and (max-height:500px){
+  body.phone.cover #side{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 8px}
+  body.phone.cover #side>#artwrap{width:58vh;height:58vh;flex:none;margin:0 auto}
+  body.phone.cover #side>#deck{width:min(100%,290px);flex:none;margin:8px auto 0;gap:0}
+  body.phone.cover #deck #title{font-size:15px;line-height:1.2;margin:0}
+  body.phone.cover #deck #artist{font-size:12px;line-height:1.2;margin:1px 0 0}
+  body.phone.cover #deck #times{font-size:10px;line-height:1.2;margin:3px 0 0}
+  body.phone.cover #deck #bar{padding:4px 0;margin:0}
+  body.phone.cover #deck #ctl{margin:0}
+  body.phone.cover #deck #ctl button{width:38px;height:34px;min-width:0!important;padding:0}
+  body.phone.cover #deck #ctl svg{max-height:26px}
+}

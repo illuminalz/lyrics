@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Lyrics</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#09090b"><link rel="apple-touch-icon" href="touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="fonts.css?v=40"><link rel="stylesheet" href="page.css?v=40"><link rel="stylesheet" href="lyrics.css?v=40"><link rel="stylesheet" href="web.css?v=40"><link rel="stylesheet" href="mobile.css?v=40">
+</head><body><canvas id="backdrop" width="256" height="144"></canvas><div id="drag"></div>
+<div id="shade"></div><div id="clock"></div>
+<div id="vol" class="off" title="Spotify volume"><div id="vrail"><div id="vfill"></div></div><svg viewBox="0 0 24 24"><path d="M4 9.5h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></div>
+<main>
+ <section id="side">
+  <div id="bigclock"><div id="bcdate"></div><div id="bctime"></div></div>
+  <div id="artwrap"><img id="art" alt="">
+  </div>
+  <div id="deck">
+  <div id="title">Waiting for Spotify</div><div id="artist">Play a song in the Spotify app</div>
+  <div id="bar"><div id="rail"><div id="fill"></div></div></div><div id="times"><span id="t0">0:00</span><span id="t1">0:00</span></div>
+  <div id="ctl">
+   <button id="more" title="Style and display"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+   <button id="shuf" title="Shuffle"><svg viewBox="0 0 24 24"><path d="M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c5 0 6-10 11-10H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg><b></b></button>
+   <button id="prev" title="Previous"><svg viewBox="0 0 24 24"><path d="M11.5 12 21 6.2v11.600zM2.500 12 12 6.2v11.600z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+   <button id="play" title="Play / pause"><svg class="pl" viewBox="0 0 24 24"><path d="M7 4.500 19.500 12 7 19.500z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><svg class="pa" viewBox="0 0 24 24"><rect x="5.5" y="4" width="4.6" height="16" rx="1.4"/><rect x="13.900" y="4" width="4.6" height="16" rx="1.4"/></svg></button>
+   <button id="next" title="Next"><svg viewBox="0 0 24 24"><path d="M12.500 12 3 6.2v11.600zM21.500 12 12 6.2v11.600z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+   <button id="rep" title="Repeat this song"><svg viewBox="0 0 24 24"><path d="M17 3l3.500 3.500L17 10M20 6.500H8a4.500 4.500 0 0 0-4.500 4.500v1M7 21l-3.500-3.500L7 14M4 17.500h12a4.500 4.500 0 0 0 4.500-4.500v-1"/></svg><b>1</b></button>
+   <button id="lyr2" title="Show or hide lyrics"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4.500 4v-4H4zM8.500 9.500h7M8.500 12.500h4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+  </div>
+  </div>
+ </section>
+ <section id="view"><div id="lyrics"></div><div id="msg"></div></section>
+</main>
+<button id="fs" class="round" title="Full screen (F)"><svg class="in" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="out" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
+<button id="tab" class="round" title="Style, font and timing">Aa</button>
+<div id="sheet" class="glassy">
+ <div class="seg tabs"><button data-tab="0" class="sel">Lyrics</button><button data-tab="1">Display</button></div>
+ <div class="pager"><div class="track" id="tabs">
+ <div class="tab">
+ <p class="hint">Tap to pick. To move one, hold it, then drag; hold it over an arrow to change page.</p>
+ <div class="row"><span>Lyric finish</span><div class="seg" data-key="lglass"><button data-v="true">Glass</button><button data-v="false">Solid</button></div></div>
+ <div class="head"><h3>LYRIC STYLE</h3><button id="edit" class="reset" title="Delete styles">Delete</button><button data-reset="styles" class="reset" title="Put them back in the original order">Reset</button><span id="stylesn"></span><button data-page="styles" data-d="-1" title="Back">&#8249;</button><button data-page="styles" data-d="1" title="More">&#8250;</button></div><div class="pager"><div class="track" id="styles"></div></div>
+ <div id="tools"><button id="addbtn">+ Add style</button><button id="restore" hidden></button></div>
+ <div id="maker" hidden>
+  <textarea id="want" rows="3" maxlength="300" placeholder="Describe it, e.g. words flip in like cards and glow pink"></textarea>
+  <p class="hint">Copy the prompt, paste it into any AI chat, then paste its answer below.</p>
+  <button id="copyp" class="wide">Copy prompt</button>
+  <textarea id="paste" rows="3" placeholder="Paste the AI's answer here"></textarea>
+  <button id="usep" class="wide">Add pasted style</button>
+  <p id="makemsg" role="status"></p>
+ </div>
+ <div class="head"><h3>FONT</h3><button id="editf" class="reset" title="Delete fonts">Delete</button><button data-reset="fonts" class="reset" title="Put them back in the original order">Reset</button><span id="fontsn"></span><button data-page="fonts" data-d="-1" title="Back">&#8249;</button><button data-page="fonts" data-d="1" title="More">&#8250;</button></div><div class="pager"><div class="track" id="fonts"></div></div>
+ <button id="restoref" class="wide" hidden></button>
+ <div class="head"><h3>LYRIC TIMING</h3></div><div id="timing"><button id="soon">Sooner</button><span id="off2"></span><button id="later">Later</button></div>
+ <div class="head"><h3>ALL SONGS ON THIS DEVICE</h3></div><div id="timing2"><button id="soonall">Sooner</button><span id="shiftv"></span><button id="laterall">Later</button></div>
+</div>
+ <div class="tab">
+ <div class="row"><span>Buttons and panels</span><div class="seg" data-key="glass"><button data-v="true">Glass</button><button data-v="false">Solid</button></div></div>
+ <div class="row"><span>Lyrics</span><div class="seg" data-key="lglass"><button data-v="true">Glass</button><button data-v="false">Solid</button></div></div>
+ <div class="row"><span>Glass on</span><div class="seg" data-key="lall"><button data-v="true">All lines</button><button data-v="false">Current line</button></div></div>
+ <div class="row"><span>Text size</span><input type="range" data-range="lsize" min="50" max="170" step="5"><output id="o_lsize"></output></div>
+ <div class="row"><span>Lyrics width</span><input type="range" data-range="lw" min="45" max="100" step="5"><output id="o_lw"></output></div>
+ <div class="row"><span>Lyrics height</span><input type="range" data-range="lh" min="35" max="100" step="5"><output id="o_lh"></output></div>
+ <div class="row" id="clockrow"><span>Clock above cover</span><div class="seg" id="clockseg"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
+ <div class="row"><span>Frame rate</span><div class="seg" id="fpsseg"><button data-v="30">30</button><button data-v="60">60</button><button data-v="120">120</button></div></div>
+ <p class="hint" id="fpsnow"></p>
+ <p id="screen"></p>
+ <button id="signout">Sign out of Spotify</button>
+ </div>
+ </div></div>
+</div>
+<div class="corner">
+ <button id="lyr" title="Show or hide lyrics (L)"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4.500 4v-4H4zM8.500 9.500h7M8.500 12.500h4"/></svg></button>
+ <button id="keys" title="Controls and keybinds (K)"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.500"/><path d="M6.500 10h.01M10 10h.01M14 10h.01M17.500 10h.01M8 14h8"/></svg></button>
+</div>
+<div id="pop" class="glassy">
+ <h3>CONTROLS AND KEYBINDS &middot; click one or press the key</h3>
+ <button data-do="toggle"><span>Play / pause</span><kbd>Space</kbd></button>
+ <button data-do="prev"><span>Previous song</span><kbd>&larr;</kbd></button>
+ <button data-do="next"><span>Next song</span><kbd>&rarr;</kbd></button>
+ <button data-do="style"><span>Lyric style</span><i id="look"></i><kbd>V</kbd></button>
+ <button data-do="font"><span>Lyric font</span><i id="fontname"></i><kbd>T</kbd></button>
+ <button data-do="colour"><span>Lyric colour</span><i id="ink"></i><kbd>C</kbd></button>
+ <button data-do="louder"><span>Volume up / down</span><kbd>&uarr;</kbd><kbd>&darr;</kbd></button>
+ <button data-do="lyrics"><span>Show / hide lyrics</span><kbd>L</kbd></button>
+ <button data-do="full"><span>Full screen</span><kbd>F</kbd></button>
+ <button data-do="sooner"><span>Lyrics sooner</span><i id="off"></i><kbd>]</kbd></button>
+ <button data-do="later"><span>Lyrics later</span><kbd>[</kbd></button>
+ <button data-do="sync"><span>Tap to sync</span><kbd>S</kbd></button>
+ <button data-do="fps"><span>Show resolution and FPS</span><kbd>P</kbd></button>
+ <button data-do="menu"><span>Open / close this menu</span><kbd>K</kbd></button>
+ <span id="badge">no lyrics yet</span>
+</div>
+<div id="tap"></div><div id="note"></div><div id="fps"></div>
+<script src="js-yaml.min.js?v=40"></script><script src="core.js?v=40"></script><div id="setup" hidden><div class="box">
+ <h1>Connect Spotify</h1>
+ <ol>
+  <li>Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> and create an app. Tick Web API.</li>
+  <li>As its Redirect URI, add exactly:<code id="redirect"></code></li>
+  <li>Copy the app’s Client ID and paste it here.</li>
+ </ol>
+ <input id="client" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Client ID">
+ <button id="signin">Sign in with Spotify</button>
+ <p id="setupmsg" role="status"></p>
+</div></div>
+<script src="web.js?v=40"></script><script src="mobile.js?v=40"></script><script src="view.js?v=40"></script><script src="page.js?v=40"></script>
+</body></html>

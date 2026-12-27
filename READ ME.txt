@@ -1,0 +1,28 @@
+SPOTIFY LYRICS for iPad and iPhone (needs Spotify Premium)
+
+1. Put it online (easiest from your PC, once)
+   - Unzip this folder.
+   - On github.com make a free account, then New repository. Name it "lyrics" and keep it Public.
+   - Click "uploading an existing file" and drag in everything INSIDE this folder, including the fonts folder.
+     Commit changes.
+   - Settings > Pages > Source: Deploy from a branch > main, / (root) > Save.
+   - After a minute or two the same page shows your address, like https://yourname.github.io/lyrics/
+
+2. On the iPad or iPhone
+   - Open that address in Safari.
+   - Share button > Add to Home Screen. Then open it from the new icon and do the rest THERE
+     (the icon keeps its own sign-in, separate from Safari).
+
+3. Connect Spotify (the app shows these steps too)
+   - developer.spotify.com/dashboard > Create app. Tick Web API.
+   - Redirect URI: the exact address the app shows you, including the last /
+   - Paste the app's Client ID into the lyrics app and sign in.
+   The same address and Client ID work on your other device.
+
+Using it
+Start a song in the Spotify app, then open Lyrics. Split View on iPad shows both.
+The three dots open styles, fonts and display settings. Styles and settings are saved per device.
+Spotify asks you to sign in again every 6 months.
+
+Your repository is public so anyone can see the code. It holds no password, key or Client ID.
+Your song title, artist and length are sent to lrclib.net and lrcmux.dev to find lyrics.
