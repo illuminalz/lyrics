@@ -27,11 +27,12 @@ async function access(){
   if(!ls.get('refresh'))return null;
   renewing=renewing||token({grant_type:'refresh_token',refresh_token:ls.get('refresh')}).finally(()=>renewing=null);
   await renewing;return ls.get('access')}
-let quiet=0;                                                      // Spotify asked us to slow down until this time
+let quiet=+ls.get('quiet')||0,strikes=0;                                                      // Spotify asked us to slow down until this time
 async function api(path,method='GET'){
+  if(Date.now()<quiet)return{ok:false,status:429,text:async()=>''};          // still told to wait: send nothing
   const t=await access();if(!t)return null;
   const r=await real('https://api.spotify.com/v1/me/player'+path,{method,headers:{authorization:'Bearer '+t}});
-  if(r.status===429)quiet=Date.now()+(+r.headers.get('retry-after')||5)*1000;
+  if(r.status===429){quiet=Date.now()+(+r.headers.get('retry-after')||Math.min(600,30*2**strikes++))*1000;ls.set('quiet',quiet)}else if(r.ok)strikes=0;
   if(r.status===401)ls.set('until',0);
   return r}
 
@@ -46,7 +47,7 @@ async function ask(){
   const r=await api('');if(!r){why='Not signed in: tap \u22ef, Display, Sign out';return}
 
   if(r.status===204){why='Spotify reports nothing playing';now={found:false};device=null;return}
-  if(r.status!==200)why='Spotify error '+r.status+(r.status===429?': too many requests, wait':r.status===403?': access refused':'');
+  if(r.status!==200)why='Spotify error '+r.status+(r.status===429?': waiting '+Math.max(1,Math.ceil((quiet-Date.now())/60000))+' min, then retrying':r.status===403?': access refused':'');
   if(r.status===403){const t=await r.text();tell(/premium/i.test(t)?'Spotify says this needs Premium':'Add your account under User Management in your Spotify app');return}
   if(!r.ok)return;
   const s=await r.json(),i=s.item;device=s.device||null;
@@ -69,7 +70,7 @@ function current(){
   const s={...now};if(s.found&&s.playing)s.position=Math.min(s.duration,s.position+(Date.now()-at)/1000);return s}
 async function playing(){
   const ending=now.found&&now.playing&&current().position>=now.duration-.3;
-  if(!busy&&Date.now()>quiet&&Date.now()-asked>(ending?700:now.found?(now.playing?1500:2000):4000))busy=ask().catch(e=>{why='Sign-in problem: '+e.message}).finally(()=>busy=null);
+  if(!busy&&Date.now()>quiet&&Date.now()-asked>(ending?1500:now.found?(now.playing?5000:6000):8000))busy=ask().catch(e=>{why='Sign-in problem: '+e.message}).finally(()=>busy=null);
   if(busy&&!at)await busy;
   return current()}
 
@@ -88,7 +89,7 @@ async function command(what,value){
   if(what==='repeat'){now={...s,repeat:s.repeat==='track'?'off':'track'};at=Date.now()}
   if(what==='shuffle'){now={...s,shuffle:!s.shuffle};at=Date.now()}
   if(what==='seek'){now={...s,position:+value};at=Date.now()}
-  asked=Date.now()-(what==='next'||what==='prev'?2400:1500);       // check again shortly
+  asked=Date.now()-(what==='next'||what==='prev'?4000:2000);       // check again shortly
   return true}
 
 /* ---------- the same addresses the desktop app served ---------- */
