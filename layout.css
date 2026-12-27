@@ -1,0 +1,42 @@
+/* underlines and highlights ease away: no bounce on the way out */
+.lv .w.w:not(.now)::before,.lv .w.w:not(.now)::after{transition-timing-function:cubic-bezier(.4,0,.2,1)!important;transition-duration:.18s!important;transition-delay:0s!important;animation:none!important}
+
+/* clock: Apple's system faces, in solid, glass or liquid */
+body #bigclock #bctime{font-weight:var(--clockwt,700)}
+body.clock-glass #bigclock{color:#ffffff73!important;text-shadow:0 1px 1px #ffffff40,0 4px 24px #0005!important}
+body.clock-glass #bctime{-webkit-text-stroke:1px #ffffff80}
+body.clock-liquid #bigclock{text-shadow:none!important;filter:drop-shadow(0 4px 12px #0007)}
+body.clock-liquid :is(#bctime,#bcdate){background:linear-gradient(168deg,#fff 0%,#ffffffc0 35%,#ffffff55 62%,#fffffff0 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px #ffffffb0}
+
+/* iPad on its side, with lyrics: bigger cover and player, same clock layout */
+@media(orientation:landscape) and (min-height:501px){
+  body.pad:not(.cover) main{grid-template-columns:46% 54%}
+  body.pad:not(.cover) #side>#artwrap,body.pad:not(.cover) #side>#deck{width:min(100%,55vh)}
+  body.pad #deck #title{font-size:max(18px,2.9vh)}
+  body.pad #deck #artist{font-size:max(14px,2.2vh)}
+  body.pad #deck #ctl button{height:7vh;width:100%}
+  body.pad #deck #ctl svg{width:4.2vh;height:4.2vh;max-width:none}
+  body.pad #deck #ctl :is(#prev,#next,#play) svg{width:5.2vh;height:5.2vh}
+
+  /* without lyrics: cover and player share one width */
+  body.pad.cover #side{display:flex;flex-direction:column;justify-content:center;align-items:center;--W:min(63vh,80vw)}
+  body.pad.cover #side>#artwrap,body.pad.cover #side>#deck{width:var(--W);height:auto;flex:none;align-self:center}
+  body.pad.cover #side>#artwrap{aspect-ratio:1}
+  /* with the clock: clock on the left, music on the right, as Apple lays it out */
+  body.pad.bigclock.cover #side{display:grid;grid-template-columns:minmax(0,1fr) var(--W);grid-template-rows:auto auto;grid-template-areas:"clock art" "clock deck";align-content:center;justify-items:center;column-gap:4vw;padding:0 5vw;--W:min(62vh,42vw)}
+  body.pad.bigclock.cover #side>#bigclock{grid-area:clock;align-self:center;margin:0}
+  body.pad.bigclock.cover #side>#artwrap{grid-area:art}
+  body.pad.bigclock.cover #side>#deck{grid-area:deck;margin-top:2vh}
+  body.pad.bigclock.cover #bctime{font-size:min(24vh,15vw)}
+}
+
+/* iPhone on its side: cover as wide as the player, with or without lyrics */
+@media(orientation:landscape) and (max-height:500px){
+  body.phone #side{--W:min(54vh,100%)}
+  body.phone.cover #side{--W:58vh}
+  body.phone #side>#artwrap,body.phone.cover #side>#artwrap{width:var(--W);height:auto;aspect-ratio:1}
+  body.phone #side>#deck,body.phone.cover #side>#deck{width:var(--W)}
+  body.phone #deck #ctl button,body.phone.cover #deck #ctl button{width:100%;min-width:0!important;padding:0}
+  body.phone #deck #ctl #play{width:34px}
+}
+body.clock-liquid #bcdate{-webkit-text-stroke:0}
