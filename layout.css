@@ -54,8 +54,14 @@ body.ret-out .lv[data-look=pulse] .w.w.in:not(.now)::after,body.ret-out .lv[data
 body #bigclock #bctime{font-weight:var(--clockwt,700);position:relative}
 body.clock-glass #bigclock{color:#ffffff73!important;text-shadow:0 1px 1px #ffffff40,0 4px 24px #0005!important}
 body.clock-liquid #bigclock{text-shadow:none!important}
+/* drawn on the digits themselves, so the shine can never sit in the wrong place */
 body.clock-liquid #bcdate{color:#ffffffd9}
-body.clock-liquid #bctime{color:transparent}
-body.clock-liquid #bctime::before,body.clock-liquid #bctime::after{content:"";position:absolute;inset:0;pointer-events:none}
-body.clock-liquid #bctime::before{-webkit-backdrop-filter:blur(7px) saturate(1.8) brightness(1.7);backdrop-filter:blur(7px) saturate(1.8) brightness(1.7);-webkit-mask:var(--glyph) center/100% 100% no-repeat;mask:var(--glyph) center/100% 100% no-repeat}
-body.clock-liquid #bctime::after{background:var(--rim) center/100% 100% no-repeat}
+body.clock-liquid #bctime{background:linear-gradient(170deg,#fff 0%,#ffffffd0 30%,#ffffff80 60%,#ffffffe8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 -1px 0 #ffffffb0) drop-shadow(0 5px 10px #0006)}
+
+/* iPad on its side without lyrics: "6:37  Sun Dec 27" on one line above the cover */
+@media(orientation:landscape) and (min-height:501px){
+  body.pad.bigclock.cover #side>#bigclock{gap:1.05em;font-size:max(20px,2.9vh);justify-content:center}
+  body.pad.bigclock.cover #side #bctime{font-size:1em;font-weight:700;letter-spacing:-.01em;line-height:1.2;transform:none;margin:0}
+  body.pad.bigclock.cover #side #bcdate{font-size:0;opacity:1;line-height:1.2;text-shadow:none;color:#ffffffbd;mix-blend-mode:plus-lighter}
+  body.pad.bigclock.cover #side #bcdate::after{content:attr(data-short);font:600 max(20px,2.9vh)/1.2 -apple-system,system-ui,Inter,sans-serif}
+}

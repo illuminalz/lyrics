@@ -32,19 +32,7 @@ new MutationObserver(()=>{
  const list=[['left','Left'],['right','Right'],['in','In'],['out','Out']].map(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{store.set('retract',k);set(k)};row.querySelector('.seg').appendChild(b);return[k,b]});
  document.querySelector('[data-range=lsize]').closest('.row').before(row);set(store.get('retract')||'left')}
 
-/* draw the digits' shape and their bright glass edge */
-let drawn='';
-function glyphs(){
-  const e=$('bctime'),w=e.offsetWidth,h=e.offsetHeight;if(!document.body.classList.contains('clock-liquid')||!w)return;
-  const s=getComputedStyle(e),key=e.textContent+w+h+s.fontFamily+s.fontWeight;if(key===drawn)return;drawn=key;
-  const d=devicePixelRatio,size=parseFloat(s.fontSize);
-  const layer=(fill,cut,dx,dy)=>{const c=document.createElement('canvas');c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.scale(d,d);
-    x.font=s.fontWeight+' '+size+'px '+s.fontFamily;x.textAlign='center';x.letterSpacing=s.letterSpacing==='normal'?'0px':s.letterSpacing;
-    const m=x.measureText(e.textContent),y=h/2+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2,max=w;
-    x.fillStyle=fill;x.fillText(e.textContent,w/2,y,max);
-    if(cut){x.globalCompositeOperation='destination-out';x.fillStyle='#000';x.fillText(e.textContent,w/2+dx,y+dy,max)}return c};
-  const k=Math.max(1,size*.018),out=layer('rgba(255,255,255,.42)'),x=out.getContext('2d');
-  x.drawImage(layer('rgba(255,255,255,.95)',true,k*.7,k),0,0);x.drawImage(layer('rgba(255,255,255,.55)',true,-k*.5,-k*.7),0,0);
-  e.style.setProperty('--glyph','url('+layer('#000').toDataURL()+')');e.style.setProperty('--rim','url('+out.toDataURL()+')')}
-setInterval(glyphs,300);
+/* short date for the slim line above the big cover: "Sun Dec 27" */
+function short(){const d=new Date(),t=['weekday','month','day'].map((k,i)=>d.toLocaleDateString('en-US',{[k]:i<2?'short':'numeric'})).join(' ');if($('bcdate').dataset.short!==t)$('bcdate').dataset.short=t}
+short();setInterval(short,1000);
 })();
