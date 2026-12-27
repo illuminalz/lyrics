@@ -65,3 +65,10 @@ body.clock-liquid #bctime{background:linear-gradient(170deg,#fff 0%,#ffffffd0 30
   body.pad.bigclock.cover #side #bcdate{font-size:0;opacity:1;line-height:1.2;text-shadow:none;color:#ffffffbd;mix-blend-mode:plus-lighter}
   body.pad.bigclock.cover #side #bcdate::after{content:attr(data-short);font:600 max(20px,2.9vh)/1.2 -apple-system,system-ui,Inter,sans-serif}
 }
+
+/* Liquid Glass: see-through letters with light caught on their edges */
+body.clock-liquid #bigclock{filter:none}
+body.clock-liquid #bigclock #bctime{background:none;color:#fff;-webkit-text-fill-color:#fff;filter:url(#liqbig)}
+body.clock-liquid.pad.bigclock.cover #side #bctime{filter:url(#liqsmall)}
+body.liquid #lyrics .line .l{background:none;color:#fff;-webkit-text-fill-color:#fff;filter:none}
+body.liquid #lyrics .line.on .w.w{filter:url(#liqsmall)!important}
