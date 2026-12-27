@@ -38,14 +38,20 @@ async function api(path,method='GET'){
 /* ---------- what is playing: ask every few seconds, count the time in between ---------- */
 let recent=[];                                    // where the last few answers say the song started
 let now={found:false},at=0,asked=0,busy=null,art='',device=null;
+let why='';                                       // the reason no song is showing, put on screen
+{const a=document.getElementById('artist'),plain='Play a song in the Spotify app';
+ new MutationObserver(()=>{if(why&&a.textContent===plain)a.textContent=why}).observe(a,{childList:true})}
 async function ask(){
   asked=Date.now();const sent=Date.now();
-  const r=await api('');if(!r)return;
-  if(r.status===204){now={found:false};device=null;return}
+  const r=await api('');if(!r){why='Not signed in: tap \u22ef, Display, Sign out';return}
+
+  if(r.status===204){why='Spotify reports nothing playing';now={found:false};device=null;return}
+  if(r.status!==200)why='Spotify error '+r.status+(r.status===429?': too many requests, wait':r.status===403?': access refused':'');
   if(r.status===403){const t=await r.text();tell(/premium/i.test(t)?'Spotify says this needs Premium':'Add your account under User Management in your Spotify app');return}
   if(!r.ok)return;
   const s=await r.json(),i=s.item;device=s.device||null;
-  if(!i||s.currently_playing_type!=='track'){now={found:false};return}
+  why='';
+  if(!i||s.currently_playing_type!=='track'){why='Spotify is playing '+(s.currently_playing_type||'something else')+', not a song';now={found:false};return}
   now={found:true,title:i.name,artist:i.artists.map(a=>a.name).join(', '),album:i.album.name,duration:i.duration_ms/1000,position:(s.progress_ms||0)/1000,playing:s.is_playing,repeat:s.repeat_state,shuffle:s.shuffle_state};
   art=i.album.images[0]?.url||'';at=(sent+Date.now())/2;
   steady(i.id)}
@@ -63,7 +69,7 @@ function current(){
   const s={...now};if(s.found&&s.playing)s.position=Math.min(s.duration,s.position+(Date.now()-at)/1000);return s}
 async function playing(){
   const ending=now.found&&now.playing&&current().position>=now.duration-.3;
-  if(!busy&&Date.now()>quiet&&Date.now()-asked>(ending?700:now.found?(now.playing?1500:2000):4000))busy=ask().catch(()=>{}).finally(()=>busy=null);
+  if(!busy&&Date.now()>quiet&&Date.now()-asked>(ending?700:now.found?(now.playing?1500:2000):4000))busy=ask().catch(e=>{why='Sign-in problem: '+e.message}).finally(()=>busy=null);
   if(busy&&!at)await busy;
   return current()}
 
