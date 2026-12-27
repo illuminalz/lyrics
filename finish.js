@@ -105,3 +105,15 @@ if(document.querySelector('script[src^="web.js"]')){
   document.head.append(css);
   $('rep').onclick=e=>{e.currentTarget.blur();command('repeat')};
 }
+
+/* iPad and iPhone Liquid, matched to the PC. Safari blurs the PC's SVG filter, so the same lit glass is painted into the letters */
+if(document.querySelector('script[src^="web.js"]'))(()=>{
+  const glass=c=>'linear-gradient(180deg,rgb('+c+') 18%,rgb('+c+' / .66) 38%,rgb('+c+' / .56) 62%,rgb('+c+' / .92) 86%)';
+  const clip=c=>'background:'+glass(c)+'!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important';
+  const L='html body.liquid:not(#_) #lyrics .line',C='html body.clock-liquid:not(#_) #side #bctime,html body.clock-liquid:not(#_) #bigclock #bctime';
+  const css=document.createElement('style');
+  css.textContent=
+    L+' .l{background:none!important;color:rgb(var(--ink,255 255 255))!important;-webkit-text-fill-color:rgb(var(--ink,255 255 255))!important;text-shadow:none!important;filter:none!important}'+
+    L+'.on .w .l:not(.dark){'+clip('var(--ink,255 255 255)')+';padding:.14em .05em;margin:0 -.05em;filter:drop-shadow(0 .05em .07em rgb(0 0 0 / .4))!important}'+
+    C+'{'+clip('255 255 255')+';filter:drop-shadow(0 .03em .06em rgb(0 0 0 / .4))!important}';
+  document.head.append(css)})();
