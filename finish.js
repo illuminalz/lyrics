@@ -47,7 +47,16 @@ function render(){
   /* the word being sung, in styles that colour it */
   const cw=store.get('fin_word')||{};
   if(cw.c||cw.t){const col='rgb('+(cw.c?cw.c.rgb.join(' '):'var(--mark,255 255 255)')+' / '+(1-(cw.t||0)/100).toFixed(2)+')';
-    rule('.lv .line .w.w.w.now .l','color:'+col+'!important;-webkit-text-fill-color:'+col+'!important;background:none!important')}
+    const S='.lv .line .w.w.w.now .l:not(#_):not(#__)';
+    out+='html body:not(.liquid) '+S+'{color:'+col+'!important;-webkit-text-fill-color:'+col+'!important;background:none!important}\n';
+    out+='html body.liquid '+S+'{'+(cw.c?'--ink:'+cw.c.rgb.join(' ')+';':'')+'opacity:'+(1-(cw.t||0)/100).toFixed(2)+'!important}\n';
+    /* the PC's Liquid filter paints everything white, so the sung word gets its own tinted copy of it */
+    const src=document.getElementById('liqsmall');
+    if(cw.c&&src){let w=document.getElementById('liqword');if(!w){w=src.cloneNode(true);w.id='liqword';src.after(w)}
+      const body=w.querySelector('feFlood');body.setAttribute('flood-color','rgb('+cw.c.rgb.join(',')+')');body.setAttribute('flood-opacity','.85');
+      const P2='html body.liquid:not(.softliquid):not(#_):not(#__) #lyrics';
+      out+=P2+' .line.on .w.w.w.now{filter:url(#liqword)!important}\n';
+      out+=['pulse','slash','spring','underline','swipe','twin','thicken','ledge','clamp','rail','hyper','plank','sticker','wipe','marker','flash','chalk'].map(n=>P2+'.lv[data-look='+n+'] .line.on .w.w.w.now .l').join(',')+'{filter:url(#liqword)!important}\n'}}
   if(out!==css.textContent)css.textContent=out}
 render();
 /* the colour circles and other windows save on their own, so look again regularly */
@@ -143,33 +152,57 @@ if(document.querySelector('script[src^="web.js"]')){
   $('rep').onclick=e=>{e.currentTarget.blur();command('repeat')};
 }
 
-/* iPad and iPhone Liquid, matched to the PC. Safari blurs the PC's SVG filter, so the same lit glass is painted into the letters */
+/* iPad and iPhone Liquid: the PC's lit glass built from three crisp copies of each letter (no filter for Safari to blur):
+   a white one for the top rim, a soft white one for the bottom rim, and the see-through looking body between them */
 if(document.querySelector('script[src^="web.js"]'))(()=>{
-  const glass=c=>'linear-gradient(180deg,rgb('+c+' / .7) 20%,rgb('+c+' / .48) 45%,rgb('+c+' / .46) 65%,rgb('+c+' / .74) 88%)';
-  const clip=c=>'background:'+glass(c)+'!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important';
-  const L='html body.liquid:not(#_) #lyrics .line',C='html body.clock-liquid:not(#_) #side #bctime,html body.clock-liquid:not(#_) #bigclock #bctime';
+  const body=n=>'color-mix(in srgb,rgb(var(--ink,255 255 255)) '+n+'%,#26262b)';
+  const L='html body.liquid:not(#_) #lyrics .line.on .w .l:not(.dark)',C='html body.clock-liquid:not(#_) #bigclock #bctime';
+  const base='position:relative;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important;padding:0!important;margin:0!important';
+  const copy='content:attr(data-ch);position:absolute;left:0;top:0;width:100%;pointer-events:none;';
+  const layers=s=>s+'::before{'+copy+'translate:.016em .026em;color:#ffffffb8;-webkit-text-fill-color:#ffffffb8}'+
+    s+'::after{'+copy+'translate:.008em .013em;background:linear-gradient(180deg,'+body(74)+' 15%,'+body(52)+' 48%,'+body(56)+' 68%,'+body(78)+' 90%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}';
   const css=document.createElement('style');
-  css.textContent=
-    L+' .l{background:none!important;color:rgb(var(--ink,255 255 255))!important;-webkit-text-fill-color:rgb(var(--ink,255 255 255))!important;text-shadow:none!important;filter:none!important}'+
-    L+'.on .w .l:not(.dark){'+clip('var(--ink,255 255 255)')+';padding:.14em .05em;margin:0 -.05em;filter:drop-shadow(-.012em -.018em 0 rgb(255 255 255 / .95)) drop-shadow(.01em .014em 0 rgb(255 255 255 / .6)) drop-shadow(0 .07em .09em rgb(0 0 0 / .4))!important}'+
-    C+'{'+clip('255 255 255')+';filter:drop-shadow(-.01em -.012em 0 rgb(255 255 255 / .95)) drop-shadow(.008em .01em 0 rgb(255 255 255 / .6)) drop-shadow(0 .05em .08em rgb(0 0 0 / .4))!important}';
-  document.head.append(css)})();
+  css.textContent=L+'{'+base+';filter:drop-shadow(0 .06em .08em rgb(0 0 0 / .4))!important}'+layers(L)+
+    C+'{'+base+';filter:drop-shadow(0 .04em .07em rgb(0 0 0 / .4))!important}'+layers(C)+
+    'body.liquid #lyrics.lv[data-look=surge] .line .w.w.now .l:not(#_):not(#__){--ink:var(--mark,255 255 255)}';
+  document.head.append(css);
+  const tag=()=>{for(const e of document.querySelectorAll('#lyrics .line.on .l:not([data-ch])'))e.dataset.ch=e.textContent;
+    const c=document.getElementById('bctime');if(c&&c.dataset.ch!==c.textContent)c.dataset.ch=c.textContent};
+  setInterval(tag,120);tag()})();
 
 /* the cover and player keep their size even when the picture file is small */
 {const s=document.createElement('style');s.textContent='#side{grid-template-columns:minmax(0,1fr)!important}';document.head.append(s)}
 
-/* iPad and iPhone: smaller song name and artist, and the date and clock move up or down on their own */
+/* a long song name glides to its end and back */
+(()=>{
+  const t=document.getElementById('title');if(!t)return;
+  const s=document.createElement('style');s.textContent='html body:not(#_) #deck #title{overflow:hidden!important;white-space:nowrap!important;text-overflow:clip!important;display:block;min-width:0}#title .mq{display:inline-block;white-space:nowrap}';document.head.append(s);
+  let was='',run=null;
+  setInterval(()=>{
+    let m=t.querySelector('.mq');
+    if(!m){m=document.createElement('span');m.className='mq';m.textContent=t.textContent;t.textContent='';t.append(m)}
+    const over=m.offsetWidth-t.clientWidth,now=m.textContent+'|'+(over>1?Math.round(over):0);
+    if(now===was&&m.isConnected&&(over<=1||(run&&run.effect.target===m)))return;
+    was=now;if(run)run.cancel();run=null;if(over<=1)return;
+    const move=Math.max(3000,over*40),wait=2000,all=2*(move+wait),end='translateX('+(-over-4)+'px)',ease='cubic-bezier(.4,0,.6,1)';
+    run=m.animate([{transform:'translateX(0)',offset:0},{transform:'translateX(0)',offset:wait/all,easing:ease},{transform:end,offset:(wait+move)/all},
+      {transform:end,offset:(2*wait+move)/all,easing:ease},{transform:'translateX(0)',offset:1}],{duration:all,iterations:Infinity})},400);
+})();
+
+/* iPad and iPhone: smaller song name and artist; date and clock placed separately with and without lyrics */
 if(document.querySelector('script[src^="web.js"]'))(()=>{
   const css=document.createElement('style'),base=document.createElement('style');
-  base.textContent='#deck #title{zoom:.82}#deck #artist{zoom:.9}';document.head.append(base,css);
-  const get=()=>({d:0,c:0,...(store.get('fin_clock')||{})});
-  const apply=()=>{const v=get();css.textContent='html body:not(#_) #bcdate{position:relative;top:'+v.d+'vh}html body:not(#_) #bctime{position:relative;top:'+v.c+'vh}'};
+  base.textContent='#deck #title{zoom:.73}#deck #artist{zoom:.82}';document.head.append(base,css);
+  const get=()=>({d:0,c:0,h:0,g:0,...(store.get('fin_clock')||{})});
+  const apply=()=>{const v=get(),on='html body:not(.cover):not(#_) ',off='html body.cover:not(#_) ';
+    css.textContent=on+'#bcdate{position:relative;top:'+v.d+'vh}'+on+'#bctime{position:relative;top:'+v.c+'vh}'+
+      off+'#bigclock{position:relative;top:'+v.h+'vh}'+(v.g?off+'#bigclock{column-gap:'+Math.max(0,1.05+v.g)+'em!important}':'')};
   apply();
   const add=()=>{const box=document.getElementById('fin');if(!box)return;
-    for(const [key,name] of [['d','Date up / down'],['c','Clock up / down']]){
-      const row=document.createElement('div');row.className='row';row.innerHTML='<span>'+name+'</span><input type="range" min="-6" max="6" step="0.25"><output></output>';box.append(row);
+    for(const [key,name,min,max] of [['d','Lyrics: date up / down',-6,6],['c','Lyrics: clock up / down',-6,6],['h','No lyrics: date + clock up / down',-10,10],['g','No lyrics: together / apart',-1,4]]){
+      const row=document.createElement('div');row.className='row';row.innerHTML='<span>'+name+'</span><input type="range" min="'+min+'" max="'+max+'" step="0.05"><output></output>';box.append(row);
       const i=row.querySelector('input'),o=row.querySelector('output');
-      const show=()=>{const n=get()[key];i.value=n;o.textContent=n?Math.abs(n)+(n<0?' up':' down'):'0'};
+      const show=()=>{const n=get()[key];i.value=n;o.textContent=(n>0?'+':'')+(+n.toFixed(1))};
       i.oninput=()=>{store.set('fin_clock',{...get(),[key]:+i.value});apply();show()};show()}};
   const later=()=>setTimeout(add,300);if(document.readyState==='complete')later();else addEventListener('load',later);
 })();
