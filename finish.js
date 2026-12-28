@@ -246,3 +246,9 @@ if(document.querySelector('script[src^="web.js"]'))(()=>{
     row.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{store.set('pcfont',i===1);show()});show()};
   const later=()=>setTimeout(add,350);if(document.readyState==='complete')later();else addEventListener('load',later);
 })();
+
+/* iPad on its side with the clock off: the cover and player move up into its space */
+if(document.querySelector('script[src^="web.js"]')){
+  const s=document.createElement('style');
+  s.textContent='@media(orientation:landscape) and (min-height:501px){html body.pad:not(.bigclock):not(.cover) #side>#artwrap,html body.pad:not(.bigclock):not(.cover) #side>#deck{position:relative;top:-9vh}}';
+  document.head.append(s)}
