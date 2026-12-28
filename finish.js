@@ -38,12 +38,25 @@ function render(){
     const ink=finish(b)!=='solid'||b.t>45||!light?'#fff':'#14121a';
     for(const n of ['sticker','wipe','marker','flash','plank','hyper'])rule(look(n)+'.w.w.now .l','color:'+ink+'!important;-webkit-text-fill-color:'+ink+'!important')}
   /* other lines fade as a whole and their letters are solid, so see-through letters never stack on each other */
-  const n={p:45,u:75,...(store.get('fin_lines')||{})},V='html body:not(#_) .lv:not(.solo) .line',op=v=>'{opacity:'+v.toFixed(3)+'!important}';
-  out+='html body:not(#_) .lv .line{letter-spacing:0!important}\n'+V+'.past'+op(1-n.p/100);
-  [1,.85,.7,.55,.45].forEach((m,i)=>out+=V+'.on'+' ~ .line'.repeat(i+1)+op((1-n.u/100)*m));
+  const n={p:45,u:75,np:9,nu:9,sf:45,...(store.get('fin_lines')||{})},V='html body:not(#_) .lv:not(.solo) .line',op=v=>'{opacity:'+v.toFixed(3)+'!important}';
+  /* Solid and Glass: the line being sung is never darker than the lines around it. Liquid keeps its own numbers. */
+  const liq=liquidOn(),wait=Math.min(.78,Math.max(.62,1-Math.min(n.p,n.u)/100+.17)),cap=v=>liq?v:Math.min(v,wait-.17);
+  out+='html body:not(#_) .lv .line{letter-spacing:0!important}\n'+V+'.past'+op(cap(1-n.p/100));
+  [1,.85,.7,.55,.45].forEach((m,i)=>out+=V+'.on'+' ~ .line'.repeat(i+1)+op(cap((1-n.u/100)*m)));
   out+=V+':not(.on) .l:not(.dark){color:rgb(var(--ink,255 255 255))!important;-webkit-text-fill-color:rgb(var(--ink,255 255 255))!important;text-shadow:none!important}';
-  const dim='color-mix(in srgb,rgb(var(--ink,255 255 255)) 40%,#2a2a2a)';
-  out+='html body:not(.liquid):not(#_) .lv:not(.solo) .line.on .w:not(.now) .l:not(.lit):not(.dark){color:'+dim+'!important;-webkit-text-fill-color:'+dim+'!important;text-shadow:none!important}';
+  /* waiting letters are soft white, and brighten to full white as they are sung (no jump between the two).
+     Not !important, so styles that colour the sung word keep their colour. */
+  const fill='rgb(var(--ink,255 255 255) / calc('+wait.toFixed(3)+' + '+(1-wait).toFixed(3)+' * (var(--a,.33) - .33) / .67))';
+  out+='html body:not(.liquid):not(#_) .lv:not(.solo) .line.on .w .l:not(.dark){color:'+fill+'}';
+  /* Glass: the sung line gets a full-strength body */
+  out+='html body:not(.liquid):is(.lg-now,.lg-all):not(#_):not(#__) .lv:not(.solo) .line.on .l{opacity:'+(1-l.t/100)+'!important}';
+  /* how many lines show before and after the sung one (everything shows while you scroll) */
+  const far='html body:not(#_):not(#__):not(#___) .lv:not(.solo):not(.browse) ',gone='{opacity:0!important;pointer-events:none!important}\n';
+  if(n.np<9)out+=far+'.line:has('+'~ .line '.repeat(n.np)+'~ .line.on)'+gone;
+  if(n.nu<9)out+=far+'.line.on'+' ~ .line'.repeat(n.nu+1)+gone;
+  /* earlier and coming lines fade out gently to the right (not on Liquid) */
+  if(n.sf>0){const m='linear-gradient(90deg,#000 15%,rgb(0 0 0 / '+(1-n.sf/100).toFixed(2)+') 92%)';
+    out+='html body:not(.liquid):not(#_) .lv:not(.solo):not(.browse) .line:not(.on){-webkit-mask-image:'+m+';mask-image:'+m+';-webkit-mask-clip:no-clip;mask-clip:no-clip}\n'}
   const lit=(store.get('fin_lines')||{}).b;
   if(lit&&lit!==100)out+='html body:not(#_):not(#__) .lv .line.on{filter:brightness('+lit/100+')!important}\n';
   /* the word being sung, in styles that colour it */
@@ -74,7 +87,8 @@ const slider=(id,name,min,max)=>'<div class="row"><span>'+name+'</span><input ty
 box.innerHTML='<div class="row"><span>Change</span>'+seg('finp',[['lyrics','Lyrics'],['box','Highlight'],['under','Underline'],['word','Word']])+'</div>'+
   '<div class="row"><span>Finish</span>'+seg('finf',[['glass','Glass'],['solid','Solid'],['liquid','Liquid']])+'</div>'+
   slider('fink','Thickness',40,300)+slider('fint','Transparency',0,90)+slider('finy','Up / down',-30,30)+'<div class="row"><span></span><div class="seg"><button id="finr">Reset this one</button></div></div>'+
-  slider('finlp','Previous lines see-through',0,95)+slider('finlu','Upcoming lines see-through',0,95)+slider('finlb','Current line darker / brighter',30,200);
+  slider('finlp','Previous lines see-through',0,95)+slider('finlu','Upcoming lines see-through',0,95)+slider('finlb','Current line darker / brighter',30,200)+
+  slider('finnp','Previous lines shown',0,9)+slider('finnu','Upcoming lines shown',0,9)+slider('finsf','Side fade on other lines',0,90);
 const trio=document.getElementById('trio');if(trio)trio.after(box);else anchor.closest('.row').before(box);
 const q=s=>box.querySelector(s);let part='lyrics';
 /* lyric finish is the app's own setting, so press its buttons */
@@ -84,7 +98,9 @@ const pressLyric=f=>{const g=document.querySelector('.seg[data-key=lglass]');
 function show(){
   const o=get(part),f=part==='lyrics'?lyricFinish():finish(o),k=q('#fink'),t=q('#fint');
   const word=part==='word';q('#finf').closest('.row').style.display=k.closest('.row').style.display=word?'none':'';
-  const n={p:45,u:75,b:100,...(store.get('fin_lines')||{})};
+  const n={p:45,u:75,b:100,np:9,nu:9,sf:45,...(store.get('fin_lines')||{})};
+  for(const [id,key] of [['#finnp','np'],['#finnu','nu']]){q(id).step=1;q(id).value=n[key];q(id).nextElementSibling.textContent=n[key]}
+  q('#finsf').value=n.sf;q('#finsf').nextElementSibling.textContent=n.sf+'%';
   for(const [id,key] of [['#finlp','p'],['#finlu','u'],['#finlb','b']]){q(id).value=n[key];q(id).nextElementSibling.textContent=n[key]+'%'}
   for(const b of q('#finp').children)b.classList.toggle('sel',b.dataset.v===part);
   for(const b of q('#finf').children)b.classList.toggle('sel',b.dataset.v===f);
@@ -98,7 +114,7 @@ for(const b of q('#finf').children)b.onclick=()=>{if(part==='lyrics'){pressLyric
 q('#fink').oninput=e=>save({k:+e.target.value});
 q('#fint').oninput=e=>save({t:+e.target.value});
 q('#finy').oninput=e=>save({y:+e.target.value});
-for(const [id,key] of [['#finlp','p'],['#finlu','u'],['#finlb','b']])q(id).oninput=e=>{store.set('fin_lines',{p:45,u:75,...(store.get('fin_lines')||{}),[key]:+e.target.value});render();show()};
+for(const [id,key] of [['#finlp','p'],['#finlu','u'],['#finlb','b'],['#finnp','np'],['#finnu','nu'],['#finsf','sf']])q(id).oninput=e=>{store.set('fin_lines',{p:45,u:75,...(store.get('fin_lines')||{}),[key]:+e.target.value});render();show()};
 q('#finr').onclick=()=>save({...DEF});
 show();
 if(trio){
@@ -180,7 +196,7 @@ if(document.querySelector('script[src^="web.js"]'))(()=>{
 /* a long song name glides to its end and back */
 (()=>{
   const t=document.getElementById('title');if(!t)return;
-  const s=document.createElement('style');s.textContent='html body:not(#_) #deck #title{overflow:hidden!important;white-space:nowrap!important;text-overflow:clip!important;display:block;min-width:0}#title .mq{display:inline-block;white-space:nowrap}';document.head.append(s);
+  const s=document.createElement('style');s.textContent='html body:not(#_) #deck #title{overflow:hidden!important;white-space:nowrap!important;text-overflow:clip!important;display:block;min-width:0}#title .mq{display:inline-block;vertical-align:top;white-space:nowrap}';document.head.append(s);
   let was='',run=null;
   setInterval(()=>{
     let m=t.querySelector('.mq');
@@ -252,3 +268,15 @@ if(document.querySelector('script[src^="web.js"]')){
   const s=document.createElement('style');
   s.textContent='@media(orientation:landscape) and (min-height:501px){html body.pad:not(.bigclock):not(.cover) #side>#artwrap,html body.pad:not(.bigclock):not(.cover) #side>#deck{position:relative;top:-9vh}}';
   document.head.append(s)}
+
+/* player buttons: the round highlight shows only while a finger or the mouse is holding the button */
+(()=>{
+  const css=document.createElement('style');
+  css.textContent='html body:not(#_) #ctl button{-webkit-tap-highlight-color:transparent;outline:none}html body:not(#_) #ctl button:hover{background:transparent!important}html body:not(#_):not(#__) #ctl button.held{background:#ffffff1f!important}';
+  document.head.append(css);
+  let held=null,since=0;
+  const release=()=>{const b=held;if(!b)return;held=null;setTimeout(()=>{if(held!==b)b.classList.remove('held')},Math.max(0,130-(performance.now()-since)))};
+  document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#ctl button');if(!b)return;release();held=b;since=performance.now();b.classList.add('held')},true);
+  for(const t of ['pointerup','pointercancel','dragend'])document.addEventListener(t,release,true);
+  addEventListener('blur',release);
+})();

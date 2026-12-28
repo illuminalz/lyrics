@@ -7,10 +7,12 @@ let clock={pos:0,at:performance.now(),playing:false};
 const position=()=>clock.pos+(clock.playing?(performance.now()-clock.at)/1000:0);
 let artMiss=0;
 let odd=0;
+/* only write when the words change: rewriting them every half second made the left side jump */
+function setText(id,text){const e=$(id);if(e.textContent!==text)e.textContent=text}
 async function poll(){
   try{
     const asked=performance.now();const s=await (await fetch('/now')).json();const got=performance.now();
-    if(!s.found){$('title').textContent='Waiting for Spotify';$('artist').textContent='Play a song in the Spotify app';clock.playing=false}
+    if(!s.found){setText('title','Waiting for Spotify');setText('artist','Play a song in the Spotify app');clock.playing=false}
     else{
       const real=s.position+(s.playing?(got-asked)/2000:0);const est=position();const diff=real-est;
       const k=s.title+'|'+s.artist;
@@ -24,7 +26,7 @@ async function poll(){
       song=s;if(k!==key)changeSong(k,s);
       else if(!hasArt&&got-artAt>3000){smtcArt(k);if(!(++artMiss%5))sharpArt(k,s)}   // still no picture: keep asking
     }
-  }catch(e){$('artist').textContent='Lost the connection to Spotify';clock.playing=false}
+  }catch(e){setText('artist','Lost the connection to Spotify');clock.playing=false}
   setTimeout(poll,500)}
 async function changeSong(k,s){
   key=k;stopTap();lines=[];view.setLines([]);offset=store.get('off|'+k)||0;showOffset();$('art').removeAttribute('src');sharpFor='';

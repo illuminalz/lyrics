@@ -25,29 +25,40 @@ document.head.append(css);
 
 /* the background: drawn very small and stretched, which makes the light soft without any blur filter */
 const c=document.createElement('canvas');c.id='aura';c.width=96;c.height=60;$('backdrop').after(c);
-const x=c.getContext('2d'),probe=document.createElement('canvas');probe.width=probe.height=12;
-let goal=[50,80,190],now=goal.slice(),last='';
+const x=c.getContext('2d'),probe=document.createElement('canvas');probe.width=probe.height=24;
+/* four colours taken from the cover itself, most prominent first */
+const plain=[[50,80,190],[50,80,190],[50,80,190],[50,80,190]];
+let goal=plain,now=plain.map(v=>v.slice()),last='',asking='';
+function palette(img){
+  const p=probe.getContext('2d',{willReadFrequently:true});p.drawImage(img,0,0,24,24);const d=p.getImageData(0,0,24,24).data,box=new Map();
+  for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b),key=(r>>5)*64+(g>>5)*8+(b>>5);
+    const w=(.12+(hi?(hi-lo)/hi:0))*(.1+hi/255);                // big areas count, colourful ones count more, near-black barely
+    const e=box.get(key)||[0,0,0,0,0];e[0]+=r;e[1]+=g;e[2]+=b;e[3]++;e[4]+=w;box.set(key,e)}
+  const all=[...box.values()].sort((a,b)=>b[4]-a[4]).map(e=>[e[0]/e[3],e[1]/e[3],e[2]/e[3]]),picked=[];
+  for(const v of all){if(picked.every(q=>Math.hypot(q[0]-v[0],q[1]-v[1],q[2]-v[2])>70))picked.push(v);if(picked.length===4)break}
+  const found=picked.length;for(let i=0;picked.length<4;i++)picked.push(picked[i%found]);
+  return picked.map(v=>{const up=Math.min(2.6,Math.max(1,165/(Math.max(...v)||1)));return v.map(n=>n*up)})}
 function colour(){
-  const img=$('art'),src=img&&img.getAttribute('src');if(!src||src===last||!img.complete||!img.naturalWidth)return;last=src;
-  try{const p=probe.getContext('2d',{willReadFrequently:true});p.drawImage(img,0,0,12,12);const d=p.getImageData(0,0,12,12).data;
-    let r=0,g=0,b=0,w=0;                                   // the more colourful a spot, the more it counts
-    for(let i=0;i<d.length;i+=4){const k=(Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2]))**2+1;r+=d[i]*k;g+=d[i+1]*k;b+=d[i+2]*k;w+=k}
-    const m=Math.max(r,g,b)/w||1,up=Math.min(3,190/m);goal=[r/w*up,g/w*up,b/w*up]}
-  catch(e){goal=[50,80,190]}}
-function blob(px,py,rx,ry,turn,a){
+  const img=$('art'),src=img&&img.getAttribute('src');if(!src||src===last||src===asking)return;asking=src;
+  /* the picture on screen may not be readable, so fetch a copy that is */
+  const copy=new Image();if(/^https?:/.test(src))copy.crossOrigin='anonymous';
+  copy.onload=()=>{if(asking!==src)return;asking='';try{goal=palette(copy);last=src}catch(e){}};
+  copy.onerror=()=>{if(asking===src)asking=''};copy.src=src}
+function blob(col,px,py,rx,ry,turn,a){
   x.save();x.translate(px,py);x.rotate(turn);x.scale(rx,ry);
-  const g=x.createRadialGradient(0,0,0,0,0,1),rgb=now.map(Math.round).join(',');
+  const g=x.createRadialGradient(0,0,0,0,0,1),rgb=col.map(Math.round).join(',');
   g.addColorStop(0,'rgba('+rgb+','+a+')');g.addColorStop(.5,'rgba('+rgb+','+a*.45+')');g.addColorStop(1,'rgba('+rgb+',0)');
   x.fillStyle=g;x.beginPath();x.arc(0,0,1,0,7);x.fill();x.restore()}
 let prev=0;
 function draw(t){
   requestAnimationFrame(draw);
   if(!document.body.classList.contains('aura')||t-prev<33)return;prev=t;
-  now=now.map((v,i)=>v+(goal[i]-v)*.04);const s=t/1000;
-  x.fillStyle='#020206';x.fillRect(0,0,96,60);
-  blob(62+14*Math.sin(s*.17),18+9*Math.cos(s*.13),50,17,-.6+.25*Math.sin(s*.11),.62);
-  blob(84+9*Math.cos(s*.12),46+10*Math.sin(s*.19),38,22,.5+.3*Math.cos(s*.09),.45);
-  blob(12+12*Math.sin(s*.1),52+7*Math.cos(s*.16),34,13,-.4,.3)}
+  now=now.map((v,k)=>v.map((n,i)=>n+(goal[k][i]-n)*.04));const s=t/1000;
+  x.fillStyle='rgb('+now[0].map(n=>Math.round(n*.09)).join(',')+')';x.fillRect(0,0,96,60);
+  blob(now[0],62+14*Math.sin(s*.17),16+9*Math.cos(s*.13),52,22,-.6+.25*Math.sin(s*.11),.66);
+  blob(now[1],84+9*Math.cos(s*.12),48+10*Math.sin(s*.19),42,28,.5+.3*Math.cos(s*.09),.58);
+  blob(now[2],12+12*Math.sin(s*.1),48+7*Math.cos(s*.16),40,22,-.4,.52);
+  blob(now[3],18+10*Math.cos(s*.14),10+8*Math.sin(s*.12),34,20,.3,.46)}
 requestAnimationFrame(draw);setInterval(colour,500);
 
 /* the switch, in Display */
