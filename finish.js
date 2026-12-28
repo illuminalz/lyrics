@@ -21,6 +21,15 @@ function paint(o,part,strength){
   if(f==='liquid')return'background:linear-gradient(170deg,'+v(.62)+','+v(.22)+' 55%,'+v(.5)+')!important;box-shadow:inset 0 1px 1px '+w(.6)+',inset 0 -1px 1px '+w(.35)+',0 .05em .18em rgb(0 0 0 / '+(.3*a).toFixed(2)+')!important';
   return'background:'+v(1)+'!important;box-shadow:none!important'}
 const touched=o=>o.f||o.k!==100||o.t>0;
+/* 45% until chosen; nothing on Liquid until chosen */
+const sideFade=()=>{const v=(store.get('fin_lines')||{}).sf;return v??(liquidOn()?0:45)};
+function measureLines(){
+  for(const line of document.querySelectorAll('.lv:not(.solo) .line')){
+    const key=line.offsetWidth+'x'+line.offsetHeight+line.textContent.length;if(line.dataset.fk===key||!line.offsetWidth)continue;
+    const box=line.getBoundingClientRect(),words=[...line.querySelectorAll('.w')].map(w=>w.getBoundingClientRect()).filter(r=>r.width);
+    if(!words.length||!box.width)continue;
+    const at=x=>Math.min(100,Math.max(0,(x-box.left)/box.width*100)).toFixed(1)+'%';
+    line.style.setProperty('--fa',at(Math.min(...words.map(r=>r.left))));line.style.setProperty('--fb',at(Math.max(...words.map(r=>r.right))));line.dataset.fk=key}}
 function render(){
   let out='';const rule=(s,body)=>out+=P+s+'{'+body+'}\n';
   const l=get('lyrics'),u=get('under'),b=get('box');
@@ -38,7 +47,7 @@ function render(){
     const ink=finish(b)!=='solid'||b.t>45||!light?'#fff':'#14121a';
     for(const n of ['sticker','wipe','marker','flash','plank','hyper'])rule(look(n)+'.w.w.now .l','color:'+ink+'!important;-webkit-text-fill-color:'+ink+'!important')}
   /* other lines fade as a whole and their letters are solid, so see-through letters never stack on each other */
-  const n={p:45,u:75,np:9,nu:9,sf:45,...(store.get('fin_lines')||{})},V='html body:not(#_) .lv:not(.solo) .line',op=v=>'{opacity:'+v.toFixed(3)+'!important}';
+  const n={p:45,u:75,np:9,nu:9,...(store.get('fin_lines')||{})},V='html body:not(#_) .lv:not(.solo) .line',op=v=>'{opacity:'+v.toFixed(3)+'!important}';
   /* Solid and Glass: the line being sung is never darker than the lines around it. Liquid keeps its own numbers. */
   const liq=liquidOn(),wait=Math.min(.78,Math.max(.62,1-Math.min(n.p,n.u)/100+.17)),cap=v=>liq?v:Math.min(v,wait-.17);
   out+='html body:not(#_) .lv .line{letter-spacing:0!important}\n'+V+'.past'+op(cap(1-n.p/100));
@@ -54,9 +63,12 @@ function render(){
   const far='html body:not(#_):not(#__):not(#___) .lv:not(.solo):not(.browse) ',gone='{opacity:0!important;pointer-events:none!important}\n';
   if(n.np<9)out+=far+'.line:has('+'~ .line '.repeat(n.np)+'~ .line.on)'+gone;
   if(n.nu<9)out+=far+'.line.on'+' ~ .line'.repeat(n.nu+1)+gone;
-  /* earlier and coming lines fade out gently to the right (not on Liquid) */
-  if(n.sf>0){const m='linear-gradient(90deg,#000 15%,rgb(0 0 0 / '+(1-n.sf/100).toFixed(2)+') 92%)';
-    out+='html body:not(.liquid):not(#_) .lv:not(.solo):not(.browse) .line:not(.on){-webkit-mask-image:'+m+';mask-image:'+m+';-webkit-mask-clip:no-clip;mask-clip:no-clip}\n'}
+  /* earlier and coming lines fade out gently to the right, measured across the words themselves.
+     On Liquid it stays off until the slider is moved. */
+  const side=sideFade();
+  if(side>0){const m='linear-gradient(90deg,#000 var(--fa,0%),rgb(0 0 0 / '+(1-side/100).toFixed(2)+') var(--fb,100%))';
+    out+='html body:not(#_) .lv:not(.solo):not(.browse) .line:not(.on){-webkit-mask-image:'+m+';mask-image:'+m+';-webkit-mask-clip:no-clip;mask-clip:no-clip}\n';
+    measureLines()}
   const lit=(store.get('fin_lines')||{}).b;
   if(lit&&lit!==100)out+='html body:not(#_):not(#__) .lv .line.on{filter:brightness('+lit/100+')!important}\n';
   /* the word being sung, in styles that colour it */
@@ -98,9 +110,9 @@ const pressLyric=f=>{const g=document.querySelector('.seg[data-key=lglass]');
 function show(){
   const o=get(part),f=part==='lyrics'?lyricFinish():finish(o),k=q('#fink'),t=q('#fint');
   const word=part==='word';q('#finf').closest('.row').style.display=k.closest('.row').style.display=word?'none':'';
-  const n={p:45,u:75,b:100,np:9,nu:9,sf:45,...(store.get('fin_lines')||{})};
+  const n={p:45,u:75,b:100,np:9,nu:9,...(store.get('fin_lines')||{})};
   for(const [id,key] of [['#finnp','np'],['#finnu','nu']]){q(id).step=1;q(id).value=n[key];q(id).nextElementSibling.textContent=n[key]}
-  q('#finsf').value=n.sf;q('#finsf').nextElementSibling.textContent=n.sf+'%';
+  q('#finsf').value=sideFade();q('#finsf').nextElementSibling.textContent=sideFade()+'%';
   for(const [id,key] of [['#finlp','p'],['#finlu','u'],['#finlb','b']]){q(id).value=n[key];q(id).nextElementSibling.textContent=n[key]+'%'}
   for(const b of q('#finp').children)b.classList.toggle('sel',b.dataset.v===part);
   for(const b of q('#finf').children)b.classList.toggle('sel',b.dataset.v===f);
@@ -220,7 +232,7 @@ if(document.querySelector('script[src^="web.js"]'))(()=>{
       off+'#bigclock{position:relative;top:'+v.h+'vh}'+(v.g?off+'#bigclock{column-gap:'+Math.max(0,1.05+v.g)+'em!important}':'')};
   apply();
   const add=()=>{const box=document.getElementById('fin');if(!box)return;
-    for(const [key,name,min,max] of [['d','Lyrics: date up / down',-6,6],['c','Lyrics: clock up / down',-6,6],['h','No lyrics: date + clock up / down',-10,10],['g','No lyrics: together / apart',-1,4]]){
+    for(const [key,name,min,max] of [['d','Date (lyrics)',-6,6],['c','Clock (lyrics)',-6,6],['h','Clock (no lyrics)',-10,10],['g','Date gap (no lyrics)',-1,4]]){
       const row=document.createElement('div');row.className='row';row.innerHTML='<span>'+name+'</span><input type="range" min="'+min+'" max="'+max+'" step="0.05"><output></output>';box.append(row);
       const i=row.querySelector('input'),o=row.querySelector('output');
       const show=()=>{const n=get()[key];i.value=n;o.textContent=(n>0?'+':'')+(+n.toFixed(1))};
