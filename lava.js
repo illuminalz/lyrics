@@ -69,7 +69,7 @@ function draw(t){
   if(!document.body.classList.contains('lava')||t-prev<31)return;prev=t;
   if(t-checked>400){checked=t;fit()}
   now=now.map((v,k)=>v.map((n,i)=>n+(goal[k][i]-n)*.04));
-  frame(t/1000*.17)}
+  frame(t/1000*.12)}
 requestAnimationFrame(draw);setInterval(colour,500);
 
 /* the switch: a third choice next to Current and Aura */
