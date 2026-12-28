@@ -240,8 +240,8 @@ if(document.querySelector('script[src^="web.js"]'))(()=>{
   css.textContent=p+'#title,'+p+'#artist{font-family:Inter,sans-serif!important;font-weight:600!important;opacity:1!important}'+
     p+'#title{color:#a8a8a8!important;-webkit-text-stroke:.014em currentColor}'+p+'#artist{color:#929292!important;-webkit-text-stroke:.008em currentColor}';
   document.head.append(css);
-  const add=()=>{const box=document.getElementById('fin');if(!box)return;
-    const row=document.createElement('div');row.className='row';row.innerHTML='<span>Title and artist font</span><div class="seg"><button>Current</button><button>PC</button></div>';box.append(row);
+  const add=()=>{const at=document.getElementById('clockrow');if(!at)return;
+    const row=document.createElement('div');row.className='row';row.innerHTML='<span>Title and artist font</span><div class="seg"><button>Current</button><button>PC</button></div>';at.before(row);
     const show=()=>{const pc=store.get('pcfont')===true;document.body.classList.toggle('pcfont',pc);row.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('sel',i===(pc?1:0)))};
     row.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{store.set('pcfont',i===1);show()});show()};
   const later=()=>setTimeout(add,350);if(document.readyState==='complete')later();else addEventListener('load',later);
