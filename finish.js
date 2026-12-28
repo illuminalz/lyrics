@@ -44,6 +44,8 @@ function render(){
   out+=V+':not(.on) .l:not(.dark){color:rgb(var(--ink,255 255 255))!important;-webkit-text-fill-color:rgb(var(--ink,255 255 255))!important;text-shadow:none!important}';
   const dim='color-mix(in srgb,rgb(var(--ink,255 255 255)) 40%,#2a2a2a)';
   out+='html body:not(.liquid):not(#_) .lv:not(.solo) .line.on .w:not(.now) .l:not(.lit):not(.dark){color:'+dim+'!important;-webkit-text-fill-color:'+dim+'!important;text-shadow:none!important}';
+  const lit=(store.get('fin_lines')||{}).b;
+  if(lit&&lit!==100)out+='html body:not(#_):not(#__) .lv .line.on{filter:brightness('+lit/100+')!important}\n';
   /* the word being sung, in styles that colour it */
   const cw=store.get('fin_word')||{};
   if(cw.c||cw.t){const col='rgb('+(cw.c?cw.c.rgb.join(' '):'var(--mark,255 255 255)')+' / '+(1-(cw.t||0)/100).toFixed(2)+')';
@@ -72,7 +74,7 @@ const slider=(id,name,min,max)=>'<div class="row"><span>'+name+'</span><input ty
 box.innerHTML='<div class="row"><span>Change</span>'+seg('finp',[['lyrics','Lyrics'],['box','Highlight'],['under','Underline'],['word','Word']])+'</div>'+
   '<div class="row"><span>Finish</span>'+seg('finf',[['glass','Glass'],['solid','Solid'],['liquid','Liquid']])+'</div>'+
   slider('fink','Thickness',40,300)+slider('fint','Transparency',0,90)+slider('finy','Up / down',-30,30)+'<div class="row"><span></span><div class="seg"><button id="finr">Reset this one</button></div></div>'+
-  slider('finlp','Previous lines see-through',0,95)+slider('finlu','Upcoming lines see-through',0,95);
+  slider('finlp','Previous lines see-through',0,95)+slider('finlu','Upcoming lines see-through',0,95)+slider('finlb','Current line darker / brighter',30,200);
 const trio=document.getElementById('trio');if(trio)trio.after(box);else anchor.closest('.row').before(box);
 const q=s=>box.querySelector(s);let part='lyrics';
 /* lyric finish is the app's own setting, so press its buttons */
@@ -82,8 +84,8 @@ const pressLyric=f=>{const g=document.querySelector('.seg[data-key=lglass]');
 function show(){
   const o=get(part),f=part==='lyrics'?lyricFinish():finish(o),k=q('#fink'),t=q('#fint');
   const word=part==='word';q('#finf').closest('.row').style.display=k.closest('.row').style.display=word?'none':'';
-  const n={p:45,u:75,...(store.get('fin_lines')||{})};
-  for(const [id,key] of [['#finlp','p'],['#finlu','u']]){q(id).value=n[key];q(id).nextElementSibling.textContent=n[key]+'%'}
+  const n={p:45,u:75,b:100,...(store.get('fin_lines')||{})};
+  for(const [id,key] of [['#finlp','p'],['#finlu','u'],['#finlb','b']]){q(id).value=n[key];q(id).nextElementSibling.textContent=n[key]+'%'}
   for(const b of q('#finp').children)b.classList.toggle('sel',b.dataset.v===part);
   for(const b of q('#finf').children)b.classList.toggle('sel',b.dataset.v===f);
   k.min=part==='lyrics'?100:40;k.value=o.k;t.value=o.t;
@@ -96,7 +98,7 @@ for(const b of q('#finf').children)b.onclick=()=>{if(part==='lyrics'){pressLyric
 q('#fink').oninput=e=>save({k:+e.target.value});
 q('#fint').oninput=e=>save({t:+e.target.value});
 q('#finy').oninput=e=>save({y:+e.target.value});
-for(const [id,key] of [['#finlp','p'],['#finlu','u']])q(id).oninput=e=>{store.set('fin_lines',{p:45,u:75,...(store.get('fin_lines')||{}),[key]:+e.target.value});render();show()};
+for(const [id,key] of [['#finlp','p'],['#finlu','u'],['#finlb','b']])q(id).oninput=e=>{store.set('fin_lines',{p:45,u:75,...(store.get('fin_lines')||{}),[key]:+e.target.value});render();show()};
 q('#finr').onclick=()=>save({...DEF});
 show();
 if(trio){
@@ -163,7 +165,9 @@ if(document.querySelector('script[src^="web.js"]'))(()=>{
     s+'::after{'+copy+'translate:.008em .013em;background:linear-gradient(180deg,'+body(74)+' 15%,'+body(52)+' 48%,'+body(56)+' 68%,'+body(78)+' 90%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}';
   const css=document.createElement('style');
   css.textContent=L+'{'+base+';filter:drop-shadow(0 .06em .08em rgb(0 0 0 / .4))!important}'+layers(L)+
-    C+'{'+base+';filter:drop-shadow(0 .04em .07em rgb(0 0 0 / .4))!important}'+layers(C)+
+    C+'{'+base+';filter:drop-shadow(0 .04em .07em rgb(0 0 0 / .4))!important}'+
+    C+'::before{'+copy+'color:#fff;-webkit-text-fill-color:#fff;-webkit-text-stroke:.03em rgb(255 255 255 / .85)}'+
+    C+'::after{'+copy+'-webkit-text-stroke:0;background:linear-gradient(180deg,'+body(82)+' 8%,'+body(56)+' 45%,'+body(58)+' 68%,'+body(80)+' 96%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}'+
     'body.liquid #lyrics.lv[data-look=surge] .line .w.w.now .l:not(#_):not(#__){--ink:var(--mark,255 255 255)}';
   document.head.append(css);
   const tag=()=>{for(const e of document.querySelectorAll('#lyrics .line.on .l:not([data-ch])'))e.dataset.ch=e.textContent;
@@ -192,7 +196,10 @@ if(document.querySelector('script[src^="web.js"]'))(()=>{
 /* iPad and iPhone: smaller song name and artist; date and clock placed separately with and without lyrics */
 if(document.querySelector('script[src^="web.js"]'))(()=>{
   const css=document.createElement('style'),base=document.createElement('style');
-  base.textContent='#deck #title{zoom:.73}#deck #artist{zoom:.82}';document.head.append(base,css);
+  document.head.append(base,css);
+  const size=()=>{for(const [id,k] of [['title',.63],['artist',.74]]){const e=document.getElementById(id),old=e.style.fontSize;e.style.fontSize='';
+    const n=(parseFloat(getComputedStyle(e).fontSize)*k).toFixed(1)+'px';e.style.setProperty('font-size',n,'important')}};
+  size();setInterval(size,300);
   const get=()=>({d:0,c:0,h:0,g:0,...(store.get('fin_clock')||{})});
   const apply=()=>{const v=get(),on='html body:not(.cover):not(#_) ',off='html body.cover:not(#_) ';
     css.textContent=on+'#bcdate{position:relative;top:'+v.d+'vh}'+on+'#bctime{position:relative;top:'+v.c+'vh}'+
@@ -205,4 +212,25 @@ if(document.querySelector('script[src^="web.js"]'))(()=>{
       const show=()=>{const n=get()[key];i.value=n;o.textContent=(n>0?'+':'')+(+n.toFixed(1))};
       i.oninput=()=>{store.set('fin_clock',{...get(),[key]:+i.value});apply();show()};show()}};
   const later=()=>setTimeout(add,300);if(document.readyState==='complete')later();else addEventListener('load',later);
+})();
+
+/* long sliders on their own line, the title stops before the Liked tick, and soft edges while it scrolls */
+(()=>{
+  const s=document.createElement('style');
+  s.textContent='#sheet .row:has(input[type=range]){flex-wrap:wrap}html body:not(#_) #sheet .row input[type=range]{order:3;flex:1 0 100%;width:100%;margin:8px 0 4px}';
+  document.head.append(s);
+  const t=document.getElementById('title');if(!t)return;
+  setInterval(()=>{
+    const b=document.getElementById('like'),deck=document.getElementById('deck');let gap=0;
+    if(b&&!b.hidden&&deck){const r=b.getBoundingClientRect(),d=deck.getBoundingClientRect();if(r.width&&r.left>d.left+d.width/2&&r.left<d.right)gap=Math.ceil(d.right-r.left+10)}
+    const mid=getComputedStyle(t).textAlign==='center';
+    t.style.setProperty('margin-right',gap+'px','important');t.style.setProperty('margin-left',(mid?gap:0)+'px','important')},200);
+  const fade=()=>{const m=t.querySelector('.mq');let mask='none';
+    if(m){const over=m.offsetWidth-t.clientWidth;
+      if(over>1){const tf=getComputedStyle(m).transform,x=tf==='none'?0:new DOMMatrix(tf).m41;
+        const l=Math.min(24,Math.max(0,-x)).toFixed(1),r=Math.min(24,Math.max(0,over+4+x)).toFixed(1);
+        mask='linear-gradient(90deg,transparent 0,#000 '+l+'px,#000 calc(100% - '+r+'px),transparent 100%)'}}
+    if(t.dataset.mask!==mask){t.dataset.mask=mask;t.style.webkitMaskImage=t.style.maskImage=mask}
+    requestAnimationFrame(fade)};
+  fade();
 })();
