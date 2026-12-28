@@ -59,7 +59,7 @@ class LyricView{
       o.div.classList.toggle('blur',blur);if(blur)o.div.style.setProperty('--blur',Math.min(.085,.022*d)+'em');
       o.div.style.opacity=solo?'':on?1:tapping?.7:Math.max(.25,.7-d*.09);
       o.div.style.visibility=!solo&&!this.browsing&&!tapping&&d>9?'hidden':'';
-      if(i!==a){o.div.style.setProperty('--cur',0);this.paint(o,i<a?1e9:-1e9,true);o.cur=undefined;o.peek&&o.peek.classList.remove('next');o.words.forEach(w=>{w.state='';w.p=-1;w.e.classList.remove('in','now','old','gone','next','n2','n3','a1','a2','a3','carried');o.div.classList.remove('handoff');w.e.style.removeProperty('--p')})}});
+      if(i!==a){o.div.style.setProperty('--cur',0);this.paint(o,i<a?1e9:-1e9,true);o.cur=undefined;o.peek&&o.peek.classList.remove('next');o.words.forEach(w=>{w.state='';w.p=-1;w.e.classList.remove('in','now','old','gone','next','n2','n3','a1','a2','a3','carried');o.div.classList.remove('handoff');w.e.style.removeProperty('--p');w.e.style.animation=''})}});
     const bare=NOAHEAD.includes(this.shown());this.root.classList.toggle('noahead',bare);
     this.under.textContent=''}
   paintWords(o,t){
@@ -102,7 +102,9 @@ class LyricView{
     const to=w.getBoundingClientRect();if(!to.width)return;
     const k=this.root.getBoundingClientRect().width/this.root.offsetWidth||1;
     w.animate([{translate:(from.left+from.width/2-to.left-to.width/2)/k+'px '+(from.top+from.height/2-to.top-to.height/2)/k+'px',scale:from.height/to.height,opacity:.4},
-      {translate:'0px 0px',scale:1,opacity:1}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'})}
+      {translate:'0px 0px',scale:1,opacity:1}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'})
+      /* once it has landed, let it behave like every other word (keyframes stay off so it does not enter twice) */
+      .onfinish=()=>{if(!w.classList.contains('carried'))return;w.style.animation='none';w.classList.remove('carried')}}
   /* ribbon: one row, spaced by the real width of each word, sliding sideways */
   ribbon(o,cur){
     const at=Math.max(0,cur),gap=this.root.clientWidth*.05,size=j=>cur<0||j!==at?.55:1.09,wide=j=>o.words[j].e.offsetWidth*size(j);
