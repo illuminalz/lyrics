@@ -160,14 +160,14 @@ if(document.querySelector('script[src^="web.js"]'))(()=>{
   const body=n=>'color-mix(in srgb,rgb(var(--ink,255 255 255)) '+n+'%,#26262b)';
   const L='html body.liquid:not(#_) #lyrics .line.on .w .l:not(.dark)',C='html body.clock-liquid:not(#_) #bigclock #bctime';
   const base='position:relative;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important;padding:0!important;margin:0!important';
-  const copy='content:attr(data-ch);position:absolute;left:0;top:0;width:100%;pointer-events:none;';
+  const copy='content:attr(data-ch);position:absolute;left:-.15em;top:-.3em;width:100%;padding:.3em .15em;pointer-events:none;';
   const layers=s=>s+'::before{'+copy+'translate:.016em .026em;color:#ffffffb8;-webkit-text-fill-color:#ffffffb8}'+
-    s+'::after{'+copy+'translate:.008em .013em;background:linear-gradient(180deg,'+body(74)+' 15%,'+body(52)+' 48%,'+body(56)+' 68%,'+body(78)+' 90%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}';
+    s+'::after{'+copy+'translate:.008em .013em;background:linear-gradient(180deg,'+body(74)+' calc(.3em + (100% - .6em) * 0.15),'+body(52)+' calc(.3em + (100% - .6em) * 0.48),'+body(56)+' calc(.3em + (100% - .6em) * 0.68),'+body(78)+' calc(.3em + (100% - .6em) * 0.90));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}';
   const css=document.createElement('style');
   css.textContent=L+'{'+base+';filter:drop-shadow(0 .06em .08em rgb(0 0 0 / .4))!important}'+layers(L)+
     C+'{'+base+';filter:drop-shadow(0 .04em .07em rgb(0 0 0 / .4))!important}'+
     C+'::before{'+copy+'color:#fff;-webkit-text-fill-color:#fff;-webkit-text-stroke:.03em rgb(255 255 255 / .85)}'+
-    C+'::after{'+copy+'-webkit-text-stroke:0;background:linear-gradient(180deg,'+body(82)+' 8%,'+body(56)+' 45%,'+body(58)+' 68%,'+body(80)+' 96%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}'+
+    C+'::after{'+copy+'-webkit-text-stroke:0;background:linear-gradient(180deg,'+body(82)+' calc(.3em + (100% - .6em) * 0.08),'+body(56)+' calc(.3em + (100% - .6em) * 0.45),'+body(58)+' calc(.3em + (100% - .6em) * 0.68),'+body(80)+' calc(.3em + (100% - .6em) * 0.96));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}'+
     'body.liquid #lyrics.lv[data-look=surge] .line .w.w.now .l:not(#_):not(#__){--ink:var(--mark,255 255 255)}';
   document.head.append(css);
   const tag=()=>{for(const e of document.querySelectorAll('#lyrics .line.on .l:not([data-ch])'))e.dataset.ch=e.textContent;
@@ -197,9 +197,7 @@ if(document.querySelector('script[src^="web.js"]'))(()=>{
 if(document.querySelector('script[src^="web.js"]'))(()=>{
   const css=document.createElement('style'),base=document.createElement('style');
   document.head.append(base,css);
-  const size=()=>{for(const [id,k] of [['title',.63],['artist',.74]]){const e=document.getElementById(id),old=e.style.fontSize;e.style.fontSize='';
-    const n=(parseFloat(getComputedStyle(e).fontSize)*k).toFixed(1)+'px';e.style.setProperty('font-size',n,'important')}};
-  size();setInterval(size,300);
+  base.textContent='#deck #title{zoom:.79}#deck #artist{zoom:.74}';        // fixed in CSS, so it cannot jump
   const get=()=>({d:0,c:0,h:0,g:0,...(store.get('fin_clock')||{})});
   const apply=()=>{const v=get(),on='html body:not(.cover):not(#_) ',off='html body.cover:not(#_) ';
     css.textContent=on+'#bcdate{position:relative;top:'+v.d+'vh}'+on+'#bctime{position:relative;top:'+v.c+'vh}'+
@@ -224,7 +222,8 @@ if(document.querySelector('script[src^="web.js"]'))(()=>{
     const b=document.getElementById('like'),deck=document.getElementById('deck');let gap=0;
     if(b&&!b.hidden&&deck){const r=b.getBoundingClientRect(),d=deck.getBoundingClientRect();if(r.width&&r.left>d.left+d.width/2&&r.left<d.right)gap=Math.ceil(d.right-r.left+10)}
     const mid=getComputedStyle(t).textAlign==='center';
-    t.style.setProperty('margin-right',gap+'px','important');t.style.setProperty('margin-left',(mid?gap:0)+'px','important')},200);
+    const px=(gap/(parseFloat(getComputedStyle(t).zoom)||1)).toFixed(1)+'px';      // margins shrink with the title
+    t.style.setProperty('margin-right',px,'important');t.style.setProperty('margin-left',mid?px:'0px','important')},200);
   const fade=()=>{const m=t.querySelector('.mq');let mask='none';
     if(m){const over=m.offsetWidth-t.clientWidth;
       if(over>1){const tf=getComputedStyle(m).transform,x=tf==='none'?0:new DOMMatrix(tf).m41;
