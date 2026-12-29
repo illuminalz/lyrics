@@ -36,13 +36,13 @@ async function changeSong(k,s){
   const mine=store.get('sync|'+k);
   const found=mine?{lines:mine,words:true,from:'you'}:await findLyrics(s);
   if(key!==k)return;
-  if(!found){$('badge').textContent='no lyrics';$('msg').textContent='No synced lyrics found for this song.';showLyrics(false);return}
+  if(!found){$('badge').textContent='no lyrics';$('msg').textContent='No synced lyrics found for this song.';showLyrics(false);pinPhoto(k,s);return}
   showLyrics(true);lines=found.lines;view.setLines(lines);$('msg').textContent='';
   $('badge').textContent=found.from==='you'?'your own sync':found.words?'word-synced ('+found.from+')':'estimated word timing';
 }
 /* ---------- cover art: Spotify's small picture first, then a sharp copy if one matches ---------- */
 function useCover(url,k){return new Promise(done=>{const img=new Image();
-  img.onload=()=>{if(k===key){hasArt=true;unknown=false;document.body.classList.remove('nocover');$('art').src=url;back.set(img);coverInk=inkFromImage(img);applyAll()}done(true)};img.onerror=()=>done(false);
+  img.onload=()=>{if(k===key&&pinned!==k){hasArt=true;unknown=false;document.body.classList.remove('nocover');$('art').src=url;back.set(img);coverInk=inkFromImage(img);applyAll()}done(true)};img.onerror=()=>done(false);
   if(url.startsWith('https:'))img.crossOrigin='anonymous';img.src=url})}
 const plain=t=>String(t||'').toLowerCase().normalize('NFKD').replace(/\(.*?\)|\[.*?\]| - .*$/g,'').replace(/[^\p{L}\p{N}]/gu,'');
 /* Spotify often hands Windows the new cover late, so the old one can arrive first: keep looking */
@@ -51,7 +51,7 @@ async function showUnknown(k){                                  // every source 
   if(k!==key||hasArt||unknown)return;const u=unknownArt(),img=await picture(u.back);
   if(k!==key||hasArt)return;unknown=true;document.body.classList.add('nocover');$('art').src=u.cover;back.set(img);coverInk='255 255 255';applyAll()}
 async function smtcArt(k){
-  if(k!==key||sharpFor===k)return;
+  if(k!==key||sharpFor===k||pinned===k)return;
   artAt=performance.now();
   try{const r=await fetch('/art?t='+Date.now());if(!r.ok){if(performance.now()-songAt>4500)showUnknown(k);return}const blob=await r.blob();
     const bytes=new Uint8Array(await blob.arrayBuffer());let sum=bytes.length;for(let i=0;i<bytes.length;i+=97)sum=(sum*31+bytes[i])>>>0;
@@ -65,9 +65,16 @@ async function sharpArt(k,s){
   try{const hit=JSON.parse(found).results.find(r=>plain(r.artistName).includes(plain(who))&&s.album&&plain(r.collectionName)===plain(s.album));
     // only a cover from the same album: a near match could show the wrong picture
     if(hit&&await useCover(hit.artworkUrl100.replace('100x100bb','1200x1200bb'),k)&&k===key)sharpFor=k}catch(e){}}
+/* no lyrics and an artist named in the title: show their picture instead, and keep it */
+let pinned='';
+async function pinPhoto(k,s){
+  const url=await artistPhoto(s,!hasArt);if(!url||k!==key)return;
+  const img=new Image();if(url.startsWith('https:'))img.crossOrigin='anonymous';
+  img.onload=()=>{if(k!==key)return;pinned=k;hasArt=true;unknown=false;document.body.classList.remove('nocover');$('art').src=url;back.set(img);coverInk=inkFromImage(img);applyAll()};
+  img.src=url}
 let artTimers=[],songAt=0;
 function artwork(k,s){
-  artTimers.forEach(clearTimeout);sharpFor='';artSeen='';hasArt=false;unknown=false;document.body.classList.remove('nocover');songAt=performance.now();back.clear();
+  artTimers.forEach(clearTimeout);pinned='';sharpFor='';artSeen='';hasArt=false;unknown=false;document.body.classList.remove('nocover');songAt=performance.now();back.clear();
   artTimers=[0,700,1600,3000,5000,8000,12000,20000].map(ms=>setTimeout(()=>smtcArt(k),ms));
   sharpArt(k,s)}
 
