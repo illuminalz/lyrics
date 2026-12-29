@@ -244,13 +244,13 @@ if(document.querySelector('script[src^="web.js"]'))(()=>{
     const mid=getComputedStyle(t).textAlign==='center';
     const px=(gap/(parseFloat(getComputedStyle(t).zoom)||1)).toFixed(1)+'px';      // margins shrink with the title
     t.style.setProperty('margin-right',px,'important');t.style.setProperty('margin-left',mid?px:'0px','important')},200);
-  const fade=()=>{const m=t.querySelector('.mq');let mask='none';
+  const fade=()=>{const m=t.querySelector('.mq');let mask='none',moving=false;
     if(m){const over=m.offsetWidth-t.clientWidth;
-      if(over>1){const tf=getComputedStyle(m).transform,x=tf==='none'?0:new DOMMatrix(tf).m41;
+      if(over>1){moving=true;const tf=getComputedStyle(m).transform,x=tf==='none'?0:new DOMMatrix(tf).m41;
         const l=Math.min(24,Math.max(0,-x)).toFixed(1),r=Math.min(24,Math.max(0,over+4+x)).toFixed(1);
         mask='linear-gradient(90deg,transparent 0,#000 '+l+'px,#000 calc(100% - '+r+'px),transparent 100%)'}}
     if(t.dataset.mask!==mask){t.dataset.mask=mask;t.style.webkitMaskImage=t.style.maskImage=mask}
-    requestAnimationFrame(fade)};
+    if(moving)requestAnimationFrame(fade);else setTimeout(fade,200)};
   fade();
 })();
 

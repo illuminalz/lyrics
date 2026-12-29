@@ -196,7 +196,7 @@ function frame(now){
   if(++frames&&now-fpsAt>500){$('fps').textContent=Math.round(innerWidth*devicePixelRatio)+' x '+Math.round(innerHeight*devicePixelRatio)+' \u00b7 '+Math.round(frames*1000/(now-fpsAt))+' fps';frames=0;fpsAt=now}
   const real=position(),t=real+offset+shift+LEAD;
   if(clock.playing!==wasPlaying){wasPlaying=clock.playing;document.body.classList.toggle('playing',wasPlaying)}
-  if(song&&song.duration&&scrub===null){$('fill').style.setProperty('--p',Math.min(1,real/song.duration).toFixed(4));
+  if(song&&song.duration&&scrub===null){{const p=(Math.round(Math.min(1,real/song.duration)*4000)/4000).toFixed(5),f=$('fill');if(f.dataset.p!==p){f.dataset.p=p;f.style.setProperty('--p',p)}}
     const txt=mmss(real);if(txt!==shownTime){shownTime=txt;$('t0').textContent=txt;$('t1').textContent='-'+mmss(Math.max(0,song.duration-real))}}
   view.frame(t,now)}
 

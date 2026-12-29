@@ -34,9 +34,8 @@ function paint(s){ const W=c.width,H=c.height;   // blobs that merge, stretch an
     const balls=[0,1,2,3,4,5,6].map(k=>[span*(.5+.43*Math.sin(t*(.23+.037*k)+k*2.3)),.5+.42*Math.cos(t*(.19+.029*k)+k*1.4),.13+.05*Math.sin(t*.5+k*2)+.02*(k%3),colours[k%4]]);
     for(let j=0,i=0;j<H;j++)for(let k=0;k<W;k++,i+=4){
       const u=k/H,v=j/H,a=u+.09*Math.sin(5*v+t*.7+Math.sin(3*u-t*.3)),b=v+.09*Math.sin(4*u-t*.6+1);
-      let f=0,r=0,g=0,bl=0;
-      for(const [cx,cy,rad,c] of balls){const q=rad*rad/((a-cx)*(a-cx)+(b-cy)*(b-cy)+.002),w=q*q;f+=q;r+=c[0]*w;g+=c[1]*w;bl+=c[2]*w;}
-      let sum=0;for(const [cx,cy,rad] of balls){const q=rad*rad/((a-cx)*(a-cx)+(b-cy)*(b-cy)+.002);sum+=q*q}
+      let f=0,r=0,g=0,bl=0,sum=0;
+      for(const [cx,cy,rad,c] of balls){const q=rad*rad/((a-cx)*(a-cx)+(b-cy)*(b-cy)+.002),w=q*q;f+=q;sum+=w;r+=c[0]*w;g+=c[1]*w;bl+=c[2]*w;}
       const body=Math.min(1,Math.max(0,(f-.75)/.3)),rim=Math.max(0,1-Math.abs(f-1.05)/.28),lit=.52+.33*Math.min(1,(f-1)/2.5),base=colours[0];
       p[i]=base[0]*.08*(1-body)+r/sum*(lit*body+.3*rim);p[i+1]=base[1]*.08*(1-body)+g/sum*(lit*body+.3*rim);p[i+2]=base[2]*.08*(1-body)+bl/sum*(lit*body+.3*rim);p[i+3]=255}
     x.putImageData(sheet,0,0)}

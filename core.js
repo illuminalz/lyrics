@@ -182,11 +182,18 @@ function backdrop(canvas){
       x.save();x.translate(w*(px+.17*Math.sin(t*speed*1.7+p)),h*(py+.2*Math.cos(t*speed*1.3+p)));x.rotate(t*speed*2.2+p);
       const s=m*size;x.drawImage(art.blob,-s/2,-s/2,s,s);x.restore()});
     x.globalAlpha=1}
+  /* another background fully covers this one (once its fade is over), or the island hides it: skip the painting */
+  let coveredAt=0;
+  function hidden(time){
+    const b=document.body.classList;
+    if(canvas.id==='bg')return b.contains('dyn')||b.contains('blacknotch');
+    if(!['bg-drift','bg-liquid','aura','lava'].some(n=>b.contains(n))){coveredAt=0;return false}
+    if(!coveredAt)coveredAt=time;return time-coveredAt>1200}
   return{
     set(img){old=now;now=soften(img);since=performance.now();canvas.classList.add('on')},
     clear(){now=old=null;canvas.classList.remove('on')},
     draw(time,cap=30){
-      if(!now||time-last<1000/cap-2)return;last=time;const mix=Math.min(1,(time-since)/900),t=time/1000;
+      if(!now||time-last<1000/cap-2)return;last=time;if(hidden(time))return;const mix=Math.min(1,(time-since)/900),t=time/1000;
       if(old&&mix<1)paint(old,t,1);paint(now,t,old?mix:1);if(mix>=1)old=null}}}
 
 function glassFilter(id,k){     // glass with no outline: clear body, a soft glint where light falls from above, soft shadow

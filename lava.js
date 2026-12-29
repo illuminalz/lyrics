@@ -49,11 +49,15 @@ function frame(s){
     const turn=ph+s*.17*v*(ph%2?-1:1),q=Math.exp(.6*Math.sin(s*.29*v+ph*1.3));          // q: round, then long, then flat
     return{col:now[n],cx:span*(px+.2*Math.sin(s*.13*v+ph)+.07*Math.sin(s*.31+ph*2)),cy:py+.22*Math.cos(s*.15*v+ph*1.7),
       cos:Math.cos(turn),sin:Math.sin(turn),sx:1/(size*q),sy:q/size,lobes,roll:s*.43*v+ph}});
-  for(let j=0,i=0,m=0;j<H;j++)for(let k=0;k<W;k++,i+=4,m++){
-    const u=k/H,v=j/H;
+  const colA=new Float64Array(W),colB=new Float64Array(W);
+  for(let k=0;k<W;k++){const u=k/H;colA[k]=Math.sin(2.1*u-s*.23);colB[k]=Math.sin(6.7*u+s*.53)}
+  for(let j=0,i=0,m=0;j<H;j++){
+   const v=j/H,rowA=Math.sin(7.3*v-s*.61+2),rowB=Math.sin(2.4*v+s*.29);
+   for(let k=0;k<W;k++,i+=4,m++){
+    const u=k/H;
     /* bend the space the shapes live in, so they grow tails, pinch and fold */
-    const a=u+.17*Math.sin(3.4*v+s*.47+Math.sin(2.1*u-s*.23))+.07*Math.sin(7.3*v-s*.61+2);
-    const b=v+.17*Math.sin(2.9*u-s*.39+1+Math.sin(2.4*v+s*.29))+.07*Math.sin(6.7*u+s*.53);
+    const a=u+.17*Math.sin(3.4*v+s*.47+colA[k])+.07*rowA;
+    const b=v+.17*Math.sin(2.9*u-s*.39+1+rowB)+.07*colB[k];
     let r=base[0],g=base[1],bl=base[2];
     for(const o of B){
       const dx=a-o.cx,dy=b-o.cy,ex=(dx*o.cos+dy*o.sin)*o.sx,ey=(dy*o.cos-dx*o.sin)*o.sy,d2=ex*ex+ey*ey;
@@ -61,7 +65,7 @@ function frame(s){
       const d=Math.sqrt(d2)/(1+.26*Math.sin(o.lobes*Math.atan2(ey,ex)+o.roll)*Math.min(1,d2*3));
       let t=(1.28-d)/.66;if(t<=0)continue;if(t>1)t=1;t=t*t*(3-2*t)*.88;
       r+=(o.col[0]-r)*t;g+=(o.col[1]-g)*t;bl+=(o.col[2]-bl)*t}
-    const f=dim[m];p[i]=r*f;p[i+1]=g*f;p[i+2]=bl*f;p[i+3]=255}
+    const f=dim[m];p[i]=r*f;p[i+1]=g*f;p[i+2]=bl*f;p[i+3]=255}}
   x.putImageData(sheet,0,0)}
 let prev=0,checked=-1e9;
 function draw(t){
