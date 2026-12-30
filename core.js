@@ -83,7 +83,7 @@ function unknownArt(){
   const cover=make(g=>{g.fillStyle='#000';g.fillRect(0,0,640,640);g.fillStyle='#8d8d93';g.font='700 360px Inter,"Segoe UI",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',320,345)});
   const back=make(g=>{g.fillStyle='#0a0a0a';g.fillRect(0,0,640,640);[[150,170,230,'#77777d'],[500,240,190,'#3c3c42'],[330,500,260,'#5a5a60'],[90,520,150,'#222226']].forEach(([x,y,r,c])=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()})});
   return unknownCache={cover,back}}
-const picture=url=>new Promise(done=>{const i=new Image();i.onload=()=>done(i);i.src=url});
+const picture=url=>new Promise(done=>{const i=new Image();if(url.startsWith('https:'))i.crossOrigin='anonymous';i.onload=()=>done(i);i.onerror=()=>done(null);i.src=url});
 
 /* ---------- looks shared by the window and the island ---------- */
 const BUILTIN=['depth','glide','swing','bloom','stretch','cinema','smear','tilt','apple','ripple','cascade','stack','float','drift','scatter','elastic','zoom','slide','drop','swoop','mist','rise','pop','tumble','door','sway','neon','underline','heartbeat','snap','bubble','tunnel','carousel','reel','coin','ribbon','surge','tower','jolt','swipe','plank','rail','flash','hyper','helix','cards','hall','clamp','marker','rocket','blast','bolt','pulse','slash','spring','orbit','flyby','runway','prism','torrent','horizon','premiere'];

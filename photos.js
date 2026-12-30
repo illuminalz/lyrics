@@ -1,6 +1,7 @@
 'use strict';
-/* A picture for songs with no lyrics that have an artist's name in the title.
-   Five artists have their own pictures. For anyone else it is one of their album covers from Apple's catalogue. */
+/* A picture for songs that have no cover of their own.
+   Five artists have their own pictures, used when the song's title or artist names them.
+   For anyone else named in the title it is one of their album covers from Apple's catalogue. */
 const artistPhoto=(()=>{
 const OWN=[[/\bdrake\b/,'drake'],[/\btory\s*lanez\b/,'torylanez'],[/\bbryson\s*tiller\b/,'brysontiller'],[/\bchris\s*brown\b/,'chrisbrown'],
   [/\b(party\s*next\s*door|pnd)\b/,'partynextdoor']];
@@ -34,7 +35,7 @@ async function album(name){
   const url=best?best.artworkUrl100.replace('100x100bb','1000x1000bb'):null;
   known.set(key,url);return url}
 return async(s,noArt)=>{
-  const title=String(s.title||'').toLowerCase();
+  const title=(String(s.title||'')+' | '+String(s.artist||'')).toLowerCase();
   const mine=OWN.map(([re,file])=>({at:title.search(re),file})).filter(m=>m.at>=0).sort((a,b)=>a.at-b.at)[0];
   if(mine)return'photo-'+mine.file+'.jpg';
   for(const n of candidates(s,noArt)){const url=await album(n);if(url)return url}
