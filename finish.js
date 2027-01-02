@@ -66,7 +66,7 @@ function render(){
   /* the word being sung, in styles that colour it */
   const cw=store.get('fin_word')||{};
   if(cw.c||cw.t){const col='rgb('+(cw.c?cw.c.rgb.join(' '):'var(--mark,255 255 255)')+' / '+(1-(cw.t||0)/100).toFixed(2)+')';
-    const S='.lv .line .w.w.w.now .l:not(#_):not(#__)';
+    const S='.lv .line .w.w.w.now .l:not(#_):not(#__):not(#___):not(#____):not(#_____)';
     out+='html body:not(.liquid) '+S+'{color:'+col+'!important;-webkit-text-fill-color:'+col+'!important;background:none!important}\n';
     out+='html body.liquid '+S+'{'+(cw.c?'--ink:'+cw.c.rgb.join(' ')+';':'')+'opacity:'+(1-(cw.t||0)/100).toFixed(2)+'!important}\n';
     /* the PC's Liquid filter paints everything white, so the sung word gets its own tinted copy of it */
